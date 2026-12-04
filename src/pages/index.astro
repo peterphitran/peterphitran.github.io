@@ -50,7 +50,9 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     <div class="ground-wash" aria-hidden="true"></div>
     <div class="paper-grain" aria-hidden="true"></div>
 
-    <SiteNav showHome={false} />
+    <div class="desktop-nav">
+      <SiteNav showHome={false} />
+    </div>
 
     <main id="main-content" class="home-main shell" tabindex="-1">
       <div class="home-stage">
@@ -59,7 +61,13 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
             <h1 id="hero-title" class="home-name">
               Peter Tran<span class="caret" aria-hidden="true"></span>
             </h1>
-            <p class="home-degree">Phi</p>
+            <div class="home-subrow">
+              <p class="home-degree">Phi</p>
+              <nav class="mobile-inline-nav" aria-label="Primary navigation">
+                <a href="/about">about</a>
+                <a href="/gallery">gallery</a>
+              </nav>
+            </div>
           </div>
         </div>
 
@@ -424,6 +432,37 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     }
   }
 
+  .home-subrow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .mobile-inline-nav {
+    display: none;
+    align-items: center;
+    gap: 1.35rem;
+    font-family: var(--font-caps);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+  }
+
+  .mobile-inline-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    touch-action: manipulation;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+
+  .mobile-inline-nav a:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
   .home-degree {
     margin: 0;
     color: var(--ink-soft);
@@ -637,9 +676,25 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
   }
 
   @media (max-width: 900px) {
+    .desktop-nav {
+      display: none;
+    }
+
+    .home-main {
+      padding-top: calc(clamp(36px, 6vh, 56px) + env(safe-area-inset-top, 0px));
+    }
+
+    .home-text {
+      max-width: none;
+    }
+
+    .mobile-inline-nav {
+      display: inline-flex;
+    }
+
     .home-stage {
       grid-template-columns: 1fr;
-      gap: 36px;
+      gap: 32px;
     }
 
     .photo-stage {
