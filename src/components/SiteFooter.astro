@@ -1,6 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
-
 interface Props {
   transparent?: boolean;
 }
@@ -8,173 +6,116 @@ interface Props {
 interface FooterLink {
   label: string;
   href: string;
-  icon: string;
-  iconClass?: string;
+  external?: boolean;
 }
 
-const { transparent = false } = Astro.props;
-
 const links: FooterLink[] = [
-  {
-    label: "Email",
-    href: "mailto:ptran.tech@outlook.com",
-    icon: "fa7-solid:envelope",
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/peterphitran",
-    icon: "devicon:github",
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/peter-phi-tran/",
-    icon: "devicon:linkedin",
-    iconClass: "social-icon--linkedin",
-  },
-  {
-    label: "Gallery",
-    href: "/gallery",
-    icon: "fa7-solid:images",
-  },
-  {
-    label: "Beli",
-    href: "https://beliapp.co/app/ptran13",
-    icon: "fa7-solid:utensils",
-  },
+  { label: "email", href: "mailto:ptran.tech@outlook.com" },
+  { label: "github", href: "https://github.com/peterphitran", external: true },
+  { label: "linkedin", href: "https://www.linkedin.com/in/peter-phi-tran/", external: true },
+  { label: "x", href: "https://x.com/petertrxnn", external: true },
+  { label: "beli", href: "https://beliapp.co/app/ptran13", external: true },
 ];
 ---
 
-<footer id="contact" class:list={["site-footer", { "site-footer--transparent": transparent }]}>
+<footer id="contact" class="site-footer">
   <div class="site-footer__inner">
     <nav aria-label="Contact and social links">
       {links.map((link) => (
-        <a href={link.href} aria-label={link.label} title={link.label}>
-          <Icon
-            class:list={["social-icon", link.iconClass]}
-            name={link.icon}
-            aria-hidden="true"
-          />
+        <a
+          href={link.href}
+          target={link.external ? "_blank" : undefined}
+          rel={link.external ? "noreferrer" : undefined}
+        >
+          {link.label}
         </a>
       ))}
     </nav>
-    <p class="site-footer__fine">doing hard things for the love of the game</p>
+    <p class="site-footer__fine">
+      doing hard things for the <a class="site-footer__egg" href="https://substack.com/@ptrxnn" target="_blank" rel="noreferrer">love</a> of the game
+    </p>
   </div>
 </footer>
 
 <style>
   .site-footer {
     position: relative;
-    overflow: hidden;
-    padding: 2rem 0 calc(3rem + env(safe-area-inset-bottom, 0px));
-    background: var(--page-background, #0c4a49);
-    color: #fffdf4;
-  }
-
-  .site-footer--transparent {
-    padding-top: 0;
-    background: transparent;
+    padding: 1.25rem 0 calc(2rem + env(safe-area-inset-bottom, 0px));
   }
 
   .site-footer__inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    width: min(1180px, calc(100% - 64px));
+    display: flex;
+    width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
     margin-inline: auto;
-    padding-top: 2rem;
+    padding-top: 1.25rem;
     align-items: center;
-    gap: 2rem;
-    border-top: 1px solid rgba(255, 253, 244, 0.17);
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line, rgba(22, 53, 86, 0.13));
   }
 
   nav {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 1.25rem;
+    flex-wrap: wrap;
   }
 
   nav a {
-    display: inline-grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    color: rgba(255, 253, 244, 0.58);
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    color: var(--ink-soft, #315a82);
+    font-family: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
+    font-size: 0.87rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-decoration: none;
+    transition: color 180ms ease, border-color 180ms ease;
   }
 
   nav a:hover {
-    color: #fffdf4;
-  }
-
-  nav a:focus-visible {
-    outline: 2px solid var(--pen-strong);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  .social-icon {
-    width: 1.15rem;
-    height: 1.15rem;
-    flex: none;
-    filter: brightness(0) invert(1);
-    opacity: 0.58;
-    transition: opacity 180ms ease;
-  }
-
-  .social-icon--linkedin {
-    filter: grayscale(1) saturate(0) brightness(1.45) contrast(1.15);
-    opacity: 0.72;
-  }
-
-  nav a:hover .social-icon {
-    opacity: 1;
+    color: var(--ink, #163556);
+    border-bottom-color: var(--ink, #163556);
   }
 
   .site-footer__fine {
-    justify-self: end;
     margin: 0;
-    color: rgba(255, 253, 244, 0.58);
-    font-family: "Ysabeau SC Variable", "Helvetica Neue", Arial, sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
+    color: var(--ink-soft, #315a82);
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-style: italic;
+    font-size: 0.96rem;
   }
 
-  @media (max-width: 1020px) {
-    .site-footer__inner {
-      grid-template-columns: 1fr auto;
-    }
-
-    .site-footer__fine {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
+  .site-footer__egg,
+  .site-footer__egg:hover,
+  .site-footer__egg:active,
+  .site-footer__egg:visited {
+    color: inherit;
+    text-decoration: none;
+    cursor: text;
+    border-bottom: 0;
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 600px) {
     .site-footer__inner {
-      width: min(100% - 40px, 680px);
-    }
-  }
-
-  @media (max-width: 560px) {
-    .site-footer__inner {
-      grid-template-columns: 1fr;
-      width: calc(100% - 32px);
-      gap: 1rem;
+      width: calc(100% - 40px);
+      gap: 0.75rem;
     }
 
     nav {
-      flex-wrap: wrap;
-      gap: 0.35rem;
+      width: 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0.4rem;
     }
 
-    .site-footer__fine {
-      grid-column: auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .social-icon {
-      transition: none;
+    nav a {
+      font-size: 0.8125rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
     }
   }
 </style>

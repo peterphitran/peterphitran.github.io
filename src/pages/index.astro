@@ -1,15 +1,26 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import matterhornImage from "../assets/matterhorn-hero-v1.png";
-import "@fontsource-variable/ysabeau";
+import { heroPairs } from "../data/gallery";
+import "@fontsource/shippori-mincho/400.css";
+import "@fontsource/shippori-mincho/500.css";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/ysabeau-office";
+import "@fontsource-variable/ysabeau-office/wght-italic.css";
 import "@fontsource-variable/ysabeau-sc";
-import "../styles/wetland-preview.css";
+import "../styles/theme.css";
 import "../styles/scrollbar.css";
 
-const socialImage = new URL(matterhornImage.src, Astro.site ?? Astro.url.origin).toString();
+const ogAsset = await getImage({
+  src: heroPairs[0].main,
+  width: 1200,
+  format: "jpeg",
+  quality: 86,
+});
+const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toString();
 ---
 
 <!doctype html>
@@ -17,56 +28,553 @@ const socialImage = new URL(matterhornImage.src, Astro.site ?? Astro.url.origin)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0c4a49" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#eaece8" />
     <meta
       name="description"
-      content="A software engineer and researcher building thoughtful systems across AI, infrastructure, and product engineering."
+      content="Peter Tran — Computer Science & Mathematics at UT Arlington."
     />
     <meta property="og:title" content="Peter Tran" />
     <meta
       property="og:description"
-      content="Software engineer and researcher building thoughtful systems across AI, infrastructure, and product engineering."
+      content="Computer Science & Mathematics at UT Arlington."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={socialImage} />
     <title>Peter Tran</title>
+    <ClientRouter />
   </head>
 
-  <body>
+  <body class="home-body">
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <div class="hero">
-      <Image
-        class="hero__art"
-        src={matterhornImage}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        decoding="sync"
-        fetchpriority="high"
-        widths={[768, 1200, 1672]}
-        sizes="100vw"
-        quality={88}
-      />
-      <div class="hero__veil" aria-hidden="true"></div>
+    <div class="ground-wash" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
 
-      <SiteNav overlay showHome={false} />
+    <SiteNav showHome={false} />
 
-      <main id="main-content" class="hero__content shell" tabindex="-1">
-        <h1 id="hero-title">Peter Tran</h1>
-        <p class="hero__title">Computer Science &amp; Mathematics, UT Arlington</p>
-        <p class="hero__summary">
-          Graph link prediction research with DIAL Labs. Previously JP Morgan Chase, Aereos,
-          Mansfield ISD.
-        </p>
-        <p class="hero__summary">
-          My current interests are inference engineering, reinforcement learning, mechinterp,
-          multimodal ai security, and translational bioinformatics.
-        </p>
-      </main>
-    </div>
+    <main id="main-content" class="home-main shell" tabindex="-1">
+      <div class="home-stage">
+        <div class="home-text">
+          <div class="enter-lead">
+            <h1 id="hero-title" class="home-name">
+              Peter Tran<span class="caret" aria-hidden="true"></span>
+            </h1>
+            <p class="home-degree">Phi</p>
+          </div>
+        </div>
+
+        <div class="photo-stage enter-photo" data-hero-carousel>
+          <div class="photo-canvas">
+            <div class="fine-grid" aria-hidden="true"></div>
+
+            <!-- Dominant high-resolution portrait stack (crossfades in unison) -->
+            <div class="hero-frame" aria-live="off">
+              {heroPairs.map((pair, idx) => (
+                <div
+                  class:list={["slide", { "is-active": idx === 0 }]}
+                  data-slide-main={idx}
+                  aria-hidden={idx === 0 ? "false" : "true"}
+                >
+                  <Image
+                    src={pair.main}
+                    alt={pair.mainAlt}
+                    widths={[800, 1200, 1600]}
+                    sizes="(max-width: 900px) 76vw, 420px"
+                    format="webp"
+                    quality={90}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    fetchpriority={idx === 0 ? "high" : undefined}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <!-- Translucent vertical fluted-glass refraction strip -->
+            <div class="fluted-strip" aria-hidden="true"></div>
+
+            <!-- Offset secondary high-resolution detail stack (crossfades in unison) -->
+            <div class="offset-frame" aria-hidden="true">
+              {heroPairs.map((pair, idx) => (
+                <div
+                  class:list={["slide", { "is-active": idx === 0 }]}
+                  data-slide-sub={idx}
+                >
+                  <Image
+                    src={pair.sub}
+                    alt=""
+                    widths={[600, 960, 1280]}
+                    sizes="(max-width: 900px) 44vw, 240px"
+                    format="webp"
+                    quality={90}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Whisper caption + subtle transport bar (WCAG 2.2.2 pause control + ed_09-64 nod) -->
+          <div class="carousel-meta">
+            <span class="carousel-caption" data-carousel-caption>
+              {heroPairs[0].caption}
+            </span>
+            <div class="carousel-controls" role="group" aria-label="Slideshow controls">
+              <button type="button" class="ctrl-btn" data-carousel-prev aria-label="Previous pair">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path d="M7.5 1.5L3 5L7.5 8.5V1.5Z" fill="currentColor" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="ctrl-btn"
+                data-carousel-toggle
+                aria-label="Pause slideshow"
+                aria-pressed="false"
+              >
+                <svg class="icon-pause" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <rect x="2" y="1.5" width="1.8" height="7" fill="currentColor" />
+                  <rect x="6.2" y="1.5" width="1.8" height="7" fill="currentColor" />
+                </svg>
+                <svg class="icon-play" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path d="M2.5 1.5L8 5L2.5 8.5V1.5Z" fill="currentColor" />
+                </svg>
+              </button>
+              <button type="button" class="ctrl-btn" data-carousel-next aria-label="Next pair">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path d="M2.5 1.5L7 5L2.5 8.5V1.5Z" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
 
     <SiteFooter />
+
+    <script define:vars={{ captions: heroPairs.map((p) => p.caption) }}>
+      function initHeroCarousel() {
+        const root = document.querySelector("[data-hero-carousel]");
+        if (!root || root.dataset.bound === "1") return;
+        root.dataset.bound = "1";
+
+        const mains = Array.from(root.querySelectorAll("[data-slide-main]"));
+        const subs = Array.from(root.querySelectorAll("[data-slide-sub]"));
+        const captionEl = root.querySelector("[data-carousel-caption]");
+        const toggleBtn = root.querySelector("[data-carousel-toggle]");
+        const prevBtn = root.querySelector("[data-carousel-prev]");
+        const nextBtn = root.querySelector("[data-carousel-next]");
+        const total = mains.length;
+        if (total < 2) return;
+
+        let index = 0;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let paused = reducedMotion.matches;
+        let timer = null;
+
+        function render(nextIndex) {
+          index = (nextIndex + total) % total;
+          mains.forEach((el, i) => {
+            const on = i === index;
+            el.classList.toggle("is-active", on);
+            el.setAttribute("aria-hidden", String(!on));
+          });
+          subs.forEach((el, i) => {
+            el.classList.toggle("is-active", i === index);
+          });
+          if (captionEl) captionEl.textContent = captions[index] || "";
+        }
+
+        function syncToggle() {
+          if (!toggleBtn) return;
+          toggleBtn.setAttribute("aria-pressed", String(paused));
+          toggleBtn.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+        }
+
+        function stop() {
+          if (timer !== null) {
+            window.clearInterval(timer);
+            timer = null;
+          }
+        }
+
+        function start() {
+          stop();
+          if (paused) return;
+          timer = window.setInterval(() => render(index + 1), 5400);
+        }
+
+        toggleBtn?.addEventListener("click", () => {
+          paused = !paused;
+          syncToggle();
+          if (paused) stop();
+          else start();
+        });
+
+        prevBtn?.addEventListener("click", () => {
+          render(index - 1);
+          if (!paused) start();
+        });
+
+        nextBtn?.addEventListener("click", () => {
+          render(index + 1);
+          if (!paused) start();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stop();
+          else if (!paused) start();
+        });
+
+        document.addEventListener("astro:before-swap", stop, { once: true });
+
+        syncToggle();
+        start();
+      }
+
+      initHeroCarousel();
+      document.addEventListener("astro:page-load", initHeroCarousel);
+    </script>
   </body>
 </html>
+
+<style>
+  .home-body {
+    min-height: 100dvh;
+  }
+
+  /* Sunlit after-rain mineral wash in oklch */
+  .ground-wash {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    background:
+      radial-gradient(62% 58% at 14% 16%, rgba(164, 206, 198, 0.50), transparent 68%),
+      radial-gradient(58% 54% at 86% 20%, rgba(146, 184, 224, 0.48), transparent 68%),
+      radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
+      linear-gradient(160deg in oklch, #e9f0ee 0%, #eff2ef 52%, #e6edf5 100%);
+  }
+
+  .home-main {
+    flex: 1;
+    display: grid;
+    align-items: center;
+    padding: clamp(12px, 3vh, 36px) 0 clamp(24px, 4vh, 44px);
+  }
+
+  .home-main:focus {
+    outline: none;
+  }
+
+  .home-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(36px, 6vw, 88px);
+    align-items: center;
+  }
+
+  .home-text {
+    max-width: 440px;
+    min-width: 0;
+  }
+
+  .home-name {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.65rem, 4.8vw, 4.1rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 0.78em;
+    margin-left: 7px;
+    vertical-align: -0.05em;
+    background: var(--ink-faint);
+    opacity: 0.65;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      animation: caret-settle 1.05s steps(2, end) 3 both;
+    }
+
+    .enter-lead {
+      animation: rise-lead 540ms var(--ease-out) both;
+    }
+
+    .enter-copy {
+      animation: rise-soft 460ms var(--ease-out) 100ms both;
+    }
+
+    .enter-photo {
+      animation: photo-settle 620ms var(--ease-out) 150ms both;
+    }
+  }
+
+  @keyframes caret-settle {
+    0%,
+    100% {
+      opacity: 0.65;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise-lead {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes rise-soft {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes photo-settle {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .home-degree {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  .home-line {
+    margin: 0 0 14px;
+    color: var(--ink-body);
+    font-size: 1.02rem;
+    line-height: 1.66;
+    max-width: 46ch;
+  }
+
+  .home-line:last-child {
+    margin-bottom: 0;
+    color: var(--ink-soft);
+    font-size: 0.96rem;
+  }
+
+  /* ---------------- PHOTO STAGE ---------------- */
+  .photo-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    isolation: isolate;
+  }
+
+  .photo-canvas {
+    position: relative;
+    width: min(510px, 100%);
+    aspect-ratio: 10 / 11;
+    display: grid;
+    place-items: center;
+  }
+
+  .fine-grid {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 42%;
+    height: 36%;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.72) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.72) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .hero-frame {
+    position: relative;
+    z-index: 2;
+    width: 68%;
+    aspect-ratio: 2 / 3;
+    justify-self: start;
+    margin-left: 4%;
+    overflow: hidden;
+    background: #dce4e8;
+    box-shadow: 0 20px 44px rgba(22, 53, 86, 0.12);
+  }
+
+  .hero-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 12% 10%, rgba(255, 251, 240, 0.22), transparent 68%),
+      linear-gradient(135deg in oklch, rgba(164, 208, 232, 0.08), transparent 55%, rgba(245, 210, 198, 0.10));
+    mix-blend-mode: screen;
+  }
+
+  .offset-frame {
+    position: absolute;
+    right: 2%;
+    bottom: 8%;
+    z-index: 5;
+    width: 39%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #e2e7e4;
+    border: 4px solid rgba(246, 246, 242, 0.94);
+    box-shadow: 0 14px 30px rgba(22, 53, 86, 0.13);
+  }
+
+  /* Synchronized crossfade slides */
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.018);
+    transition:
+      opacity 900ms var(--ease-out),
+      transform 1100ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .fluted-strip {
+    position: absolute;
+    top: 4%;
+    bottom: 4%;
+    left: 59%;
+    width: 18%;
+    z-index: 4;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.30) 0px,
+      rgba(255, 255, 255, 0.08) 7px,
+      rgba(255, 255, 255, 0.28) 12px
+    );
+    backdrop-filter: blur(5px) saturate(1.06);
+    -webkit-backdrop-filter: blur(5px) saturate(1.06);
+    border-left: 1px solid rgba(255, 255, 255, 0.56);
+    border-right: 1px solid rgba(255, 255, 255, 0.34);
+  }
+
+  /* Whisper caption & quiet transport bar */
+  .carousel-meta {
+    margin-top: 14px;
+    width: min(510px, 100%);
+    padding-inline: 4% 2%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .carousel-caption {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    transition: opacity 240ms ease;
+  }
+
+  .carousel-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 160ms ease, transform 140ms var(--ease-out);
+  }
+
+  .ctrl-btn:hover {
+    color: var(--ink);
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.94);
+  }
+
+  .ctrl-btn .icon-play {
+    display: none;
+  }
+
+  .ctrl-btn[aria-pressed="true"] .icon-pause {
+    display: none;
+  }
+
+  .ctrl-btn[aria-pressed="true"] .icon-play {
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .home-stage {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .photo-stage {
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+  }
+</style>

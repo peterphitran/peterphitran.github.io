@@ -1,13 +1,17 @@
 ---
-// Base.astro — shared shell for every page.
+// Base.astro — shared sunlit paper shell for interior pages.
 import "../styles/theme.css";
 import "../styles/scrollbar.css";
-import "@fontsource-variable/ysabeau";
-import "@fontsource-variable/ysabeau/wght-italic.css";
+import "@fontsource/shippori-mincho/400.css";
+import "@fontsource/shippori-mincho/500.css";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/ysabeau-office";
 import "@fontsource-variable/ysabeau-office/wght-italic.css";
 import "@fontsource-variable/ysabeau-sc";
-import matterhornImage from "../assets/matterhorn-hero-v1.png";
+import { getImage } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import coverImage from "../assets/gallery/dscf0915.jpg";
 import PageHero from "../components/PageHero.astro";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -15,7 +19,6 @@ import SiteFooter from "../components/SiteFooter.astro";
 interface HeroOptions {
   intro: string;
   compact?: boolean;
-  /** Which area of the painting the hero washes into color (varies per page). */
   wash?: number;
 }
 
@@ -29,54 +32,54 @@ interface Props {
 
 const {
   title,
-  description = "Peter Tran, a CS student at UT Arlington building software that survives the real world.",
+  description = "Peter Tran, Computer Science & Mathematics at UT Arlington.",
   wide = false,
   reading = false,
   hero,
 } = Astro.props;
-const socialImage = new URL(matterhornImage.src, Astro.site ?? Astro.url.origin).toString();
+
+const ogAsset = await getImage({ src: coverImage, width: 1200, format: "jpeg", quality: 84 });
+const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toString();
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#e9ebe6" />
     <title>{title === "Home" ? "Peter Tran" : `${title} · Peter Tran`}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0c4a49" />
-    <meta property="og:title" content="Peter Tran" />
+    <meta property="og:title" content={title === "Home" ? "Peter Tran" : `${title} · Peter Tran`} />
     <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <meta property="og:image" content={socialImage} />
+    <ClientRouter />
   </head>
 
-  <body class:list={["interior-page", { "interior-page--backdrop": hero }]}>
+  <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    {hero ? (
-      <PageHero
-        title={title}
-        intro={hero.intro}
-        wide={wide}
-        compact={hero.compact}
-        wash={hero.wash}
-      />
-    ) : (
-      <SiteNav compact={reading} />
-    )}
+    <div class="ground-split" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <SiteNav compact={reading} />
+
     <div
       class:list={[
         "page",
         {
           "page--wide": wide,
           "page--reading": reading,
-          "page--with-hero": hero,
-          "page--with-compact-hero": hero?.compact,
         },
       ]}
     >
       <main id="main-content" tabindex="-1">
+        {hero && <PageHero title={title} intro={hero.intro} compact={hero.compact} />}
         <slot />
       </main>
     </div>
-    <SiteFooter transparent={Boolean(hero)} />
+
+    <SiteFooter />
   </body>
 </html>

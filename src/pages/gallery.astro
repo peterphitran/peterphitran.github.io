@@ -1,75 +1,130 @@
 ---
-// gallery.astro — intentionally empty for now. The photos array is wired
-// up and ready: when you add entries, the empty state disappears and the
-// photo-book layout takes over automatically.
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-
-type Photo = { src: string; alt: string; caption: string; size?: "full" | "half" };
-
-const photos: Photo[] = [
-  // Add photos like this when you're ready:
-  // { src: "/gallery/match-point.jpg", alt: "UTA club volleyball match point", caption: "match point, spring '26", size: "full" },
-];
+import { galleryChapters } from "../data/gallery";
 ---
 
 <Base
   title="Gallery"
-  description="Photos by Peter Tran."
+  description="Photo albums by Peter Tran."
   wide
   hero={{
     intro: "Shots of whatever I point a camera at.",
     compact: true,
-    wash: 1,
   }}
 >
-  {photos.length === 0 ? (
-    <div class="empty">
-      <p class="note">film still developing check back soon</p>
-    </div>
-  ) : (
-    <div class="book">
-      {photos.map((p) => (
-        <figure class={p.size === "half" ? "plate half" : "plate"}>
-          <img src={p.src} alt={p.alt} loading="lazy" />
-          <figcaption class="note">{p.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-  )}
+  <div class="album-grid">
+    {galleryChapters.map((album, idx) => {
+      const cover = album.photos[0];
+      return (
+        <a
+          href={`/gallery/${album.id}`}
+          class:list={["album-card", { "album-card--offset": idx % 2 === 1 }]}
+        >
+          <div class="album-cover">
+            <Image
+              src={cover.src}
+              alt={cover.alt}
+              widths={[600, 1000, 1400]}
+              sizes="(max-width: 720px) 92vw, 480px"
+              format="webp"
+              quality={90}
+              loading={idx < 2 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </div>
+          <div class="album-meta">
+            <h2>{album.title}</h2>
+            <span class="meta">
+              {album.period} · {album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}
+            </span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
 </Base>
 
 <style>
-  .empty {
-    padding: 4rem 0 6rem;
-  }
-
-  .book {
+  .album-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3.5rem 1.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
+    align-items: start;
   }
 
-  .plate {
-    margin: 0;
-    grid-column: span 2;
-  }
-  .plate.half { grid-column: span 1; }
-
-  .plate img {
+  .album-card {
     display: block;
+    text-decoration: none;
+    color: inherit;
+    touch-action: manipulation;
+  }
+
+  .album-card--offset {
+    margin-top: clamp(0px, 2.5vw, 32px);
+  }
+
+  .album-cover {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #dce2e6;
+    box-shadow: 0 14px 32px rgba(22, 53, 86, 0.09);
+  }
+
+  .album-cover :global(img) {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms var(--ease-out);
   }
 
-  .plate figcaption {
-    margin-top: 0.5rem;
-    text-align: right;
-    font-size: 1.1rem;
-    transform: rotate(-0.75deg);
+  @media (hover: hover) and (pointer: fine) {
+    .album-card:hover .album-cover :global(img) {
+      transform: scale(1.024);
+    }
   }
 
-  @media (max-width: 600px) {
-    .book { grid-template-columns: 1fr; gap: 2.75rem; }
-    .plate, .plate.half { grid-column: span 1; }
+  .album-meta {
+    margin-top: 0.85rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .album-meta h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .album-card:hover .album-meta h2 {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  @media (max-width: 960px) {
+    .album-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .album-grid {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+
+    .album-card--offset {
+      margin-top: 0;
+    }
+
+    .album-cover {
+      aspect-ratio: 4 / 3;
+    }
   }
 </style>

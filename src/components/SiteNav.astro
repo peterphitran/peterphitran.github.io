@@ -1,7 +1,4 @@
 ---
-import { getImage } from "astro:assets";
-import matterhornImage from "../assets/matterhorn-hero-v1.png";
-
 interface Props {
   overlay?: boolean;
   compact?: boolean;
@@ -9,36 +6,22 @@ interface Props {
   showHome?: boolean;
 }
 
-const { overlay = false, compact = false, showHome = true } = Astro.props;
+const { compact = false, showHome = true } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
   ...(showHome ? [{ label: "home", href: "/" }] : []),
-  { label: "projects", href: "/projects" },
+  { label: "about", href: "/about" },
   { label: "gallery", href: "/gallery" },
-  { label: "blog", href: "/blog" },
-  { label: "topics", href: "/topics" },
 ];
 
 const current = (href: string) =>
-  path === href || path.startsWith(`${href}/`) ? "page" : undefined;
-
-// Small, blurred copy of the painting behind the phone menu.
-const menuBackdrop = await getImage({
-  src: matterhornImage,
-  width: 640,
-  format: "webp",
-  quality: 60,
-});
+  href === "/"
+    ? path === "/" ? "page" : undefined
+    : path === href || path.startsWith(`${href}/`) ? "page" : undefined;
 ---
 
 <header
-  class:list={[
-    "portfolio-nav",
-    {
-      "portfolio-nav--overlay": overlay,
-      "portfolio-nav--compact": compact,
-    },
-  ]}
+  class:list={["portfolio-nav", { "portfolio-nav--compact": compact }]}
   data-site-nav
 >
   <div class="portfolio-nav__inner">
@@ -63,7 +46,6 @@ const menuBackdrop = await getImage({
     id="site-menu"
     class="site-menu"
     aria-label="Site menu"
-    style={`--menu-backdrop: url("${menuBackdrop.src}")`}
     data-menu
   >
     <button class="site-menu__close" type="button" aria-label="Close menu" data-menu-close>close</button>
@@ -77,12 +59,17 @@ const menuBackdrop = await getImage({
 <script is:inline>if (window.HTMLDialogElement) document.currentScript.previousElementSibling.classList.add("portfolio-nav--js");</script>
 
 <script>
-  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
-  const toggle = nav?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const menu = nav?.querySelector<HTMLDialogElement>("[data-menu]");
-  const closeButton = menu?.querySelector<HTMLButtonElement>("[data-menu-close]");
+  function initNav() {
+    const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+    if (!nav || nav.dataset.navBound === "1") return;
+    nav.dataset.navBound = "1";
+    if (window.HTMLDialogElement) nav.classList.add("portfolio-nav--js");
 
-  if (nav && toggle && menu && closeButton) {
+    const toggle = nav.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const menu = nav.querySelector<HTMLDialogElement>("[data-menu]");
+    const closeButton = menu?.querySelector<HTMLButtonElement>("[data-menu-close]");
+    if (!toggle || !menu || !closeButton) return;
+
     const phone = window.matchMedia("(max-width: 560px)");
     const menuLinks = () => Array.from(menu.querySelectorAll<HTMLAnchorElement>("a"));
     let closedByLink = false;
@@ -109,20 +96,6 @@ const menuBackdrop = await getImage({
       }
     });
 
-    menu.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      const items = [closeButton, ...menuLinks()];
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-
     menu.addEventListener("close", () => {
       toggle.setAttribute("aria-expanded", "false");
       document.documentElement.style.overflow = "";
@@ -134,39 +107,31 @@ const menuBackdrop = await getImage({
       if (!event.matches && menu.open) menu.close();
     });
   }
+
+  initNav();
+  document.addEventListener("astro:page-load", initNav);
 </script>
 
 <style>
   .portfolio-nav {
     position: relative;
-    z-index: 20;
+    z-index: 30;
     width: 100%;
-    padding-top: env(safe-area-inset-top, 0px);
-    color: #fffdf4;
-    font-family: "Ysabeau SC Variable", "Helvetica Neue", Arial, sans-serif;
+    padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    color: var(--ink, #163556);
+    font-family: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.15em;
   }
 
-  .portfolio-nav:not(.portfolio-nav--overlay) {
-    margin-bottom: clamp(4rem, 9vw, 7rem);
-  }
-
-  .portfolio-nav--compact:not(.portfolio-nav--overlay) {
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
-
-  .portfolio-nav--overlay {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
+  .portfolio-nav--compact {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
   }
 
   .portfolio-nav__inner {
     display: flex;
-    width: min(1180px, calc(100% - 64px));
-    min-height: 92px;
+    width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
+    min-height: 54px;
     margin-inline: auto;
     align-items: center;
     justify-content: center;
@@ -176,27 +141,32 @@ const menuBackdrop = await getImage({
   .portfolio-nav__links {
     display: flex;
     align-items: center;
-    gap: 1.6rem;
-    font-size: 0.85rem;
+    gap: clamp(1.1rem, 2.8vw, 2.25rem);
+    font-size: 0.92rem;
   }
 
   .portfolio-nav__links a {
     display: inline-flex;
-    min-height: 44px;
+    min-height: 40px;
     align-items: center;
     border-bottom: 1px solid transparent;
-    color: rgba(255, 253, 244, 0.82);
+    color: var(--ink-soft, #315a82);
     text-decoration: none;
-    transition: border-color 160ms ease, color 160ms ease;
+    touch-action: manipulation;
+    transition: border-color 180ms ease, color 180ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .portfolio-nav__links a:hover {
-    color: var(--pen-strong);
+    color: var(--ink, #163556);
+  }
+
+  .portfolio-nav__links a:active {
+    transform: scale(0.97);
   }
 
   .portfolio-nav__links a[aria-current="page"] {
-    border-bottom-color: var(--pen);
-    color: #fffdf4;
+    border-bottom-color: var(--ink, #163556);
+    color: var(--ink, #163556);
   }
 
   .portfolio-nav__toggle {
@@ -206,17 +176,12 @@ const menuBackdrop = await getImage({
     padding: 0 0.25rem;
     border: 0;
     background: none;
-    color: #fffdf4;
+    color: var(--ink, #163556);
     font: inherit;
     font-size: 0.95rem;
     letter-spacing: inherit;
     cursor: pointer;
-  }
-
-  :is(.portfolio-nav__links a, .portfolio-nav__toggle, .site-menu__close, .site-menu a):focus-visible {
-    outline: 2px solid var(--pen-strong);
-    outline-offset: 3px;
-    border-radius: 4px;
+    touch-action: manipulation;
   }
 
   .site-menu {
@@ -229,25 +194,28 @@ const menuBackdrop = await getImage({
     margin: 0;
     border: 0;
     align-items: flex-end;
-    padding: 0 20px calc(3rem + env(safe-area-inset-bottom, 0px));
+    padding: 0 28px calc(3.25rem + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
-    background: #0c4a49;
-    color: #fffdf4;
-    isolation: isolate;
-    animation: site-menu-in 160ms ease both;
+    background:
+      radial-gradient(64% 58% at 15% 15%, rgba(164, 206, 198, 0.56), transparent 68%),
+      radial-gradient(60% 56% at 86% 22%, rgba(146, 184, 224, 0.52), transparent 68%),
+      #edf0ec;
+    color: var(--ink, #163556);
+    overscroll-behavior: contain;
+    animation: site-menu-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 
   .site-menu[open] {
     display: flex;
   }
 
-  /* Browsers without <dialog> support would otherwise show the fixed panel. */
   .site-menu:not([open]) {
     display: none;
   }
 
   .site-menu::backdrop {
-    background: transparent;
+    background: rgba(22, 53, 86, 0.16);
+    backdrop-filter: blur(8px);
   }
 
   .site-menu__close {
@@ -258,28 +226,11 @@ const menuBackdrop = await getImage({
     padding: 0 0.25rem;
     border: 0;
     background: none;
-    color: #fffdf4;
+    color: var(--ink, #163556);
     font: inherit;
     font-size: 0.95rem;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.15em;
     cursor: pointer;
-  }
-
-  .site-menu::before {
-    position: absolute;
-    z-index: -2;
-    inset: -32px;
-    background: var(--menu-backdrop) 74% center / cover no-repeat;
-    content: "";
-    filter: blur(12px);
-  }
-
-  .site-menu::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: rgba(5, 30, 32, 0.55);
-    content: "";
   }
 
   .site-menu nav {
@@ -287,61 +238,37 @@ const menuBackdrop = await getImage({
     flex-direction: column;
     font-size: 1.5rem;
     font-weight: 400;
-    letter-spacing: 0.1em;
-    line-height: 1.55;
+    letter-spacing: 0.12em;
+    line-height: 1.65;
   }
 
   .site-menu a {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: #fffdf4;
+    color: var(--ink-soft, #315a82);
     text-decoration: none;
   }
 
   .site-menu a[aria-current="page"] {
-    color: var(--pen, #b7d7a5);
+    color: var(--ink, #163556);
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 
   @keyframes site-menu-in {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 600px) {
     .portfolio-nav__inner {
-      width: min(100% - 40px, 680px);
+      width: calc(100% - 48px);
     }
   }
 
   @media (max-width: 560px) {
-    .portfolio-nav__inner {
-      width: calc(100% - 32px);
-      min-height: 118px;
-      padding-block: 0.7rem;
-      align-items: flex-start;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.1rem;
-    }
-
-    .portfolio-nav__links {
-      width: 100%;
-      flex-wrap: wrap;
-      gap: 0.2rem 1.3rem;
-      font-size: 0.8rem;
-    }
-
     .portfolio-nav--js .portfolio-nav__inner {
-      min-height: 72px;
-      padding-block: 0;
-      align-items: center;
-      flex-direction: row;
       justify-content: flex-end;
     }
 
@@ -356,10 +283,6 @@ const menuBackdrop = await getImage({
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .portfolio-nav__links a {
-      transition: none;
-    }
-
     .site-menu {
       animation: none;
     }

@@ -1,167 +1,278 @@
 /* ------------------------------------------------------------------
-   theme.css — "ink & paper" theme, v2
-   Flat warm paper, editorial hairlines, fountain-pen annotations.
-   Imported once by src/layouts/Base.astro
+   theme.css — sunlit paper & cobalt ink theme
+   Opening-sequence split chalk/slate paper for reading surfaces,
+   ending-sequence seafoam/periwinkle light washes for experience surfaces.
    ------------------------------------------------------------------ */
 
 :root {
-  color-scheme: dark;
-  --page-background: #0c4a49;
-  --paper: var(--page-background);
-  --paper-raised: #083b3d;
-  --ink: #fffdf4;
-  --ink-soft: #c7d5ce;
-  --ink-faint: #a8bdb5;
-  --line: rgba(255, 253, 244, 0.18);
-  --line-strong: rgba(255, 253, 244, 0.42);
-  --pen: #b7d7a5;
-  --pen-strong: #d8e9cd;
-  --honey: #d8e9cd;
-  --moss-deep: #d8e9cd;
+  color-scheme: light;
 
-  /* type */
-  --font-display: "Ysabeau Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Ysabeau Office Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-hand: "Ysabeau Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-utility: "Ysabeau Office Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-caps: "Ysabeau SC Variable", "Helvetica Neue", Arial, sans-serif;
+  /* Primitives */
+  --chalk-50: #f5f5f1;
+  --chalk-100: #e9ebe6;
+  --slate-200: #d1dadf;
+  --ink-900: #163556;
+  --ink-800: #21456a;
+  --ink-700: #315a82;
+  --ink-600: #467096;
+
+  /* Semantic roles */
+  --page-background: var(--chalk-100);
+  --paper: var(--chalk-100);
+  --paper-raised: rgba(245, 245, 241, 0.78);
+  --ink: var(--ink-900);
+  --ink-body: var(--ink-800);
+  --ink-soft: var(--ink-700);
+  --ink-faint: var(--ink-600);
+  --line: rgba(22, 53, 86, 0.13);
+  --line-strong: rgba(22, 53, 86, 0.28);
+  --pen: var(--ink-900);
+  --pen-strong: #0e2640;
+  --honey: rgba(49, 90, 130, 0.42);
+  --moss-deep: var(--ink-900);
+  --selection-bg: rgba(154, 190, 224, 0.36);
+
+  /* Type */
+  --font-display: "Shippori Mincho", "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-body: "Ysabeau Office Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-hand: "Newsreader Variable", Georgia, serif;
+  --font-utility: "Ysabeau Office Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-caps: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 140ms;
+  --dur-ui: 180ms;
 }
 
-* { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-block-start: 88px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--ink);
 }
 
 body {
   min-height: 100dvh;
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-}
-
-.interior-page--backdrop {
   background: transparent;
+  color: var(--ink-body);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.25;
+::selection {
+  background: var(--selection-bg);
   color: var(--ink);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Opening-sequence two-tone split chalk/slate paper ground */
+.ground-split {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--chalk-100) 0%,
+    var(--chalk-100) calc(50% + 260px),
+    var(--slate-200) calc(50% + 260px),
+    #cad4dc 100%
+  );
+}
+
+body:has(.page--reading) .ground-split {
+  background: linear-gradient(
+    90deg,
+    var(--chalk-100) 0%,
+    var(--chalk-100) calc(50% + 410px),
+    var(--slate-200) calc(50% + 410px),
+    #cad4dc 100%
+  );
+}
+
+/* Subtle cotton-paper fiber */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
   color: var(--pen);
-  text-decoration-color: var(--pen);
+  text-decoration-color: rgba(22, 53, 86, 0.30);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: color 120ms ease, text-decoration-color 120ms ease;
+  transition: color var(--dur-ui) ease, text-decoration-color var(--dur-ui) ease;
 }
+
 a:hover {
   color: var(--pen-strong);
   text-decoration-color: var(--pen-strong);
 }
 
-a:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--pen-strong);
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
-::selection { background: color-mix(in srgb, var(--pen) 22%, transparent); }
-
-/* ---------- shared building blocks ---------- */
+.shell {
+  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
+  margin-inline: auto;
+}
 
 .page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 2rem 6rem;
+  flex: 1;
+  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 8vw, 92px);
 }
-.page--wide { max-width: 1080px; }
-.page--reading { max-width: 840px; }
-.page--with-hero {
-  position: relative;
-  z-index: 1;
-  padding-top: clamp(2.5rem, 5vw, 4rem);
-  padding-bottom: clamp(1.5rem, 4vw, 3rem);
-}
-.page--with-compact-hero { padding-top: 1.5rem; }
 
-.interior-page--backdrop .site-footer {
-  z-index: 1;
+.page--narrow {
+  width: min(760px, calc(100% - clamp(48px, 8vw, 112px)));
+}
+
+.page--reading {
+  width: min(760px, calc(100% - clamp(48px, 8vw, 112px)));
+}
+
+.page--wide {
+  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
 }
 
 .skip-link {
   position: fixed;
   top: max(12px, env(safe-area-inset-top, 0px));
   left: max(12px, env(safe-area-inset-left, 0px));
-  z-index: 100;
-  padding: 0.7rem 1rem;
-  border-radius: 999px;
+  z-index: 120;
+  padding: 0.55rem 0.95rem;
   background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-utility);
-  font-size: 0.8rem;
-  font-weight: 700;
+  color: var(--chalk-50);
+  font-family: var(--font-caps);
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
   text-decoration: none;
   transform: translateY(-160%);
-  transition: transform 160ms ease;
+  transition: transform var(--dur-ui) var(--ease-out);
 }
 
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
 
-/* handwritten ink annotation — small, rare, delicate.
-   One per section, maximum. */
 .note {
   font-family: var(--font-hand);
-  font-size: 1.2rem;
-  color: var(--pen);
+  font-size: 1.05rem;
+  color: var(--ink-soft);
   display: inline-block;
   line-height: 1.5;
   font-style: italic;
 }
 
 .page-title {
-  font-size: clamp(3rem, 8vw, 5.4rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
-  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  margin: 0 0 0.65rem;
 }
+
 .page--reading .page-title {
-  font-size: clamp(2.5rem, 6vw, 4.35rem);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
 }
+
 .page-intro {
   color: var(--ink-soft);
-  max-width: 38rem;
-  margin: 0 0 4rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  line-height: 1.65;
+  max-width: 52ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.04rem, 1.5vw, 1.18rem);
+  line-height: 1.52;
 }
 
-/* dates & metadata: true small caps */
 .meta {
   font-family: var(--font-caps);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   letter-spacing: 0.09em;
   color: var(--ink-faint);
-}
-/* Ysabeau SC has no italic face; keep dates upright when paired with .note */
-.meta.note { font-style: normal; }
-
-@media (max-width: 480px) {
-  .page { padding-inline: 1rem; }
+  font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+.meta.note {
+  font-style: normal;
+}
+
+/* Reading layout: main prose column + quiet right margin over slate split */
+.read-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 700px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 76px);
+  align-items: start;
+}
+
+.read-grid__main {
+  min-width: 0;
+}
+
+.read-grid__margin {
+  position: sticky;
+  top: 48px;
+  padding-top: 10px;
+  min-width: 0;
+}
+
+.margin-whisper {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.56;
+  color: var(--ink-soft);
+  max-width: 24ch;
 }
 
 .body summary {
@@ -185,7 +296,45 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 
 .body pre {
-  overflow-x: visible !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere;
+  overflow-x: auto;
+  background: rgba(245, 245, 241, 0.86) !important;
+}
+
+@media (max-width: 920px) {
+  .ground-split {
+    background: var(--chalk-100);
+  }
+
+  .read-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .read-grid__margin {
+    position: static;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .shell,
+  .page,
+  .page--narrow,
+  .page--reading,
+  .page--wide {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

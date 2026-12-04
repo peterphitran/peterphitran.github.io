@@ -1,73 +1,16 @@
 ---
-// blog.astro — a quiet ledger of writing, pulled from the
-// "blog" content collection (src/content/blog/).
-import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
-
-const posts = (await getCollection("blog")).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
+// Redirect legacy /blog bookmarks to /about#writings
 ---
 
-<Base
-  title="Blog"
-  description="Peter Tran's writing on software, projects, and open source."
-  hero={{
-    intro: "Notes from the jungle of software: what I'm building, what broke, and what I learned along the way.",
-    compact: true,
-    wash: 2,
-  }}
->
-  <ol class="ledger" role="list">
-    {posts.map((post) => (
-      <li>
-        <time class="meta" datetime={post.data.date}>
-          {new Date(post.data.date).getUTCFullYear()}
-        </time>
-        <div>
-          <h2><a href={`/blog/${post.slug}`}>{post.data.title}</a></h2>
-          <p class="desc">{post.data.excerpt}</p>
-        </div>
-      </li>
-    ))}
-  </ol>
-
-  <p class="note" style="margin-top: 2.5rem;">more soon hunting for my next blocker to tackle</p>
-</Base>
-
-<style>
-  .ledger {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .ledger li {
-    display: grid;
-    grid-template-columns: 70px 1fr;
-    gap: 1.25rem;
-    padding: 1.2rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .ledger li:first-child { padding-top: 0; }
-  .ledger li:last-child { border-bottom: none; }
-  .ledger .meta { padding-top: 0.5em; }
-
-  .ledger h2 {
-    font-size: 1.05rem;
-    font-weight: 500;
-    margin: 0;
-    font-family: var(--font-utility);
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-  .desc {
-    font-size: 0.98rem;
-    color: var(--ink-soft);
-    margin: 0.4rem 0 0;
-    max-width: 34rem;
-  }
-
-  @media (max-width: 540px) {
-    .ledger li { grid-template-columns: 1fr; gap: 0.35rem; }
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0;url=/about#writings" />
+    <link rel="canonical" href="/about#writings" />
+    <title>Writings · Peter Tran</title>
+  </head>
+  <body>
+    <p>Moved to <a href="/about#writings">About &amp; Writings</a>.</p>
+  </body>
+</html>
