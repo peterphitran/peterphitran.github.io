@@ -34,11 +34,8 @@ const photos = await Promise.all(
   title={`${chapter.title} · Gallery`}
   description={`${chapter.title} photographs (${chapter.period}) by Peter Tran.`}
   wide
+  backHref="/gallery"
 >
-  <p class="back-row">
-    <a href="/gallery">&#8592; all albums</a>
-  </p>
-
   <header class="album-header">
     <h1 class="page-title">{chapter.title}</h1>
     <p class="meta">
