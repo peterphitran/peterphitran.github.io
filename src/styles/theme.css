@@ -91,7 +91,10 @@ svg {
 /* Opening-sequence two-tone split chalk/slate paper ground */
 .ground-split {
   position: fixed;
-  inset: 0;
+  top: -120px;
+  right: 0;
+  bottom: -120px;
+  left: 0;
   z-index: -2;
   pointer-events: none;
   background: linear-gradient(
@@ -116,7 +119,10 @@ body:has(.page--reading) .ground-split {
 /* Subtle cotton-paper fiber */
 .paper-grain {
   position: fixed;
-  inset: 0;
+  top: -120px;
+  right: 0;
+  bottom: -120px;
+  left: 0;
   z-index: 80;
   pointer-events: none;
   opacity: 0.04;

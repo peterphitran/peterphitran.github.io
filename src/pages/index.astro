@@ -24,12 +24,11 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="home-html">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#eaece8" />
     <meta
       name="description"
       content="Peter Tran — Computer Science & Mathematics at UT Arlington."
@@ -286,14 +285,29 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
 </html>
 
 <style>
-  .home-body {
-    min-height: 100dvh;
+  :global(html.home-html) {
+    background-color: #e6efed;
+    background-image:
+      radial-gradient(62% 58% at 14% 16%, rgba(164, 206, 198, 0.50), transparent 68%),
+      radial-gradient(58% 54% at 86% 20%, rgba(146, 184, 224, 0.48), transparent 68%),
+      radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
+      linear-gradient(160deg in oklch, #e9f0ee 0%, #eff2ef 52%, #e6edf5 100%);
+    background-repeat: no-repeat;
+    min-height: 100%;
   }
 
-  /* Sunlit after-rain mineral wash in oklch */
+  .home-body {
+    min-height: 100dvh;
+    background: transparent;
+  }
+
+  /* Sunlit after-rain mineral wash extended past iOS Safari top/bottom safe bars */
   .ground-wash {
     position: fixed;
-    inset: 0;
+    top: -120px;
+    right: 0;
+    bottom: -120px;
+    left: 0;
     z-index: -3;
     pointer-events: none;
     background:
