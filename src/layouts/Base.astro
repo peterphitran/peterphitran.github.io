@@ -1,7 +1,7 @@
 ---
-// Base.astro — shared sunlit paper shell for interior pages (no navbar or site footer; quiet bottom "back" button).
-import "../styles/theme.css";
-import "../styles/scrollbar.css";
+import "../styles/base/theme.css";
+import "../styles/base/scrollbar.css";
+import "../styles/layouts/base.css";
 import "@fontsource/shippori-mincho/400.css";
 import "@fontsource/shippori-mincho/500.css";
 import "@fontsource-variable/newsreader";
@@ -17,7 +17,6 @@ import PageHero from "../components/PageHero.astro";
 interface HeroOptions {
   intro: string;
   compact?: boolean;
-  wash?: number;
 }
 
 interface Props {
@@ -83,42 +82,3 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     </div>
   </body>
 </html>
-
-<style>
-  .page {
-    padding-top: calc(clamp(56px, 9vw, 96px) + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(clamp(44px, 6vw, 68px) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .back-footer {
-    margin-top: clamp(3.5rem, 7vw, 5.5rem);
-  }
-
-  .back-button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0.25rem 0;
-    border-bottom: 1px solid transparent;
-    color: var(--ink-soft);
-    font-family: var(--font-caps);
-    font-size: 0.92rem;
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    text-decoration: none;
-    touch-action: manipulation;
-    transition:
-      color 180ms ease,
-      border-color 180ms ease,
-      transform 140ms var(--ease-out);
-  }
-
-  .back-button:hover {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
-
-  .back-button:active {
-    transform: scale(0.97);
-  }
-</style>

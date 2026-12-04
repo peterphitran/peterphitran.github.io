@@ -1,5 +1,4 @@
 import { defineConfig } from "astro/config";
-import icon from "astro-icon";
 
 export default defineConfig({
   site: "https://Peter-Phi-Tran.github.io",
@@ -7,5 +6,4 @@ export default defineConfig({
   markdown: {
     shikiConfig: { theme: "github-light" },
   },
-  integrations: [icon()],
 });

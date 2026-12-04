@@ -11,8 +11,9 @@ import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/ysabeau-office";
 import "@fontsource-variable/ysabeau-office/wght-italic.css";
 import "@fontsource-variable/ysabeau-sc";
-import "../styles/theme.css";
-import "../styles/scrollbar.css";
+import "../styles/base/theme.css";
+import "../styles/base/scrollbar.css";
+import "../styles/pages/home.css";
 
 const ogAsset = await getImage({
   src: heroPairs[0].main,
@@ -75,7 +76,6 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
           <div class="photo-canvas">
             <div class="fine-grid" aria-hidden="true"></div>
 
-            <!-- Dominant high-resolution portrait stack (crossfades in unison) -->
             <div class="hero-frame" aria-live="off">
               {heroPairs.map((pair, idx) => (
                 <div
@@ -98,10 +98,8 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
               ))}
             </div>
 
-            <!-- Translucent vertical fluted-glass refraction strip -->
             <div class="fluted-strip" aria-hidden="true"></div>
 
-            <!-- Offset secondary high-resolution detail stack (crossfades in unison) -->
             <div class="offset-frame" aria-hidden="true">
               {heroPairs.map((pair, idx) => (
                 <div
@@ -124,7 +122,6 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
             </div>
           </div>
 
-          <!-- Whisper caption + subtle transport bar (WCAG 2.2.2 pause control + ed_09-64 nod) -->
           <div class="carousel-meta">
             <span class="carousel-caption" data-carousel-caption>
               {heroPairs[0].caption}
@@ -185,7 +182,6 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
         let cleanupTimer = null;
         let captionTimer = null;
 
-        // Pre-decode all carousel images quietly in the background so transitions never hitch
         root.querySelectorAll("img").forEach((img) => {
           if (img.decode) img.decode().catch(() => {});
         });
@@ -217,7 +213,6 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
             if (i === prev) el.classList.add("is-prev");
           });
 
-          // Force layout flush so the incoming slide starts cleanly from opacity: 0
           void mains[target].offsetWidth;
 
           mains[target].classList.add("is-active");
@@ -291,422 +286,3 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     </script>
   </body>
 </html>
-
-<style>
-  :global(html.home-html) {
-    background-color: #e6efed;
-    background-image:
-      radial-gradient(62% 58% at 14% 16%, rgba(164, 206, 198, 0.50), transparent 68%),
-      radial-gradient(58% 54% at 86% 20%, rgba(146, 184, 224, 0.48), transparent 68%),
-      radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
-      linear-gradient(160deg in oklch, #e9f0ee 0%, #eff2ef 52%, #e6edf5 100%);
-    background-repeat: no-repeat;
-    min-height: 100%;
-  }
-
-  .home-body {
-    min-height: 100dvh;
-    background: transparent;
-  }
-
-  /* Sunlit after-rain mineral wash extended past iOS Safari top/bottom safe bars */
-  .ground-wash {
-    position: fixed;
-    top: -120px;
-    right: 0;
-    bottom: -120px;
-    left: 0;
-    z-index: -3;
-    pointer-events: none;
-    background:
-      radial-gradient(62% 58% at 14% 16%, rgba(164, 206, 198, 0.50), transparent 68%),
-      radial-gradient(58% 54% at 86% 20%, rgba(146, 184, 224, 0.48), transparent 68%),
-      radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
-      linear-gradient(160deg in oklch, #e9f0ee 0%, #eff2ef 52%, #e6edf5 100%);
-  }
-
-  .home-main {
-    flex: 1;
-    display: grid;
-    align-items: center;
-    padding: clamp(12px, 3vh, 36px) 0 clamp(24px, 4vh, 44px);
-  }
-
-  .home-main:focus {
-    outline: none;
-  }
-
-  .home-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    gap: clamp(36px, 6vw, 88px);
-    align-items: center;
-  }
-
-  .home-text {
-    max-width: 440px;
-    min-width: 0;
-  }
-
-  .home-name {
-    margin: 0 0 12px;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: clamp(2.65rem, 4.8vw, 4.1rem);
-    font-weight: 400;
-    line-height: 1.08;
-    letter-spacing: 0.01em;
-    text-wrap: balance;
-  }
-
-  .caret {
-    display: inline-block;
-    width: 1.5px;
-    height: 0.78em;
-    margin-left: 7px;
-    vertical-align: -0.05em;
-    background: var(--ink-faint);
-    opacity: 0.65;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .caret {
-      animation: caret-settle 1.05s steps(2, end) 3 both;
-    }
-
-    .enter-lead {
-      animation: rise-lead 540ms var(--ease-out) both;
-    }
-
-    .enter-copy {
-      animation: rise-soft 460ms var(--ease-out) 100ms both;
-    }
-
-    .enter-photo {
-      animation: photo-settle 620ms var(--ease-out) 150ms both;
-    }
-  }
-
-  @keyframes caret-settle {
-    0%,
-    100% {
-      opacity: 0.65;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes rise-lead {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-      filter: blur(3px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-
-  @keyframes rise-soft {
-    from {
-      opacity: 0;
-      transform: translateY(7px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes photo-settle {
-    from {
-      opacity: 0;
-      transform: scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .home-subrow {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.25rem;
-  }
-
-  .mobile-inline-nav {
-    display: none;
-    align-items: center;
-    gap: 1.35rem;
-    font-family: var(--font-caps);
-    font-size: 0.9rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-  }
-
-  .mobile-inline-nav a {
-    color: var(--ink-soft);
-    text-decoration: none;
-    padding: 4px 0;
-    border-bottom: 1px solid transparent;
-    touch-action: manipulation;
-    transition: color 180ms ease, border-color 180ms ease;
-  }
-
-  .mobile-inline-nav a:hover {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
-
-  .home-degree {
-    margin: 0;
-    color: var(--ink-soft);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-  }
-
-  .home-line {
-    margin: 0 0 14px;
-    color: var(--ink-body);
-    font-size: 1.02rem;
-    line-height: 1.66;
-    max-width: 46ch;
-  }
-
-  .home-line:last-child {
-    margin-bottom: 0;
-    color: var(--ink-soft);
-    font-size: 0.96rem;
-  }
-
-  /* ---------------- PHOTO STAGE ---------------- */
-  .photo-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    isolation: isolate;
-  }
-
-  .photo-canvas {
-    position: relative;
-    width: min(510px, 100%);
-    aspect-ratio: 10 / 11;
-    display: grid;
-    place-items: center;
-  }
-
-  .fine-grid {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 42%;
-    height: 36%;
-    z-index: 1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.72) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.72) 1px, transparent 1px);
-    background-size: 18px 18px;
-  }
-
-  .hero-frame {
-    position: relative;
-    z-index: 2;
-    width: 68%;
-    aspect-ratio: 2 / 3;
-    justify-self: start;
-    margin-left: 4%;
-    overflow: hidden;
-    background: #dce4e8;
-    box-shadow: 0 20px 44px rgba(22, 53, 86, 0.12);
-  }
-
-  .hero-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background:
-      radial-gradient(60% 50% at 12% 10%, rgba(255, 251, 240, 0.22), transparent 68%),
-      linear-gradient(135deg in oklch, rgba(164, 208, 232, 0.08), transparent 55%, rgba(245, 210, 198, 0.10));
-    mix-blend-mode: screen;
-  }
-
-  .offset-frame {
-    position: absolute;
-    right: 2%;
-    bottom: 8%;
-    z-index: 5;
-    width: 39%;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    background: #e2e7e4;
-    border: 4px solid rgba(246, 246, 242, 0.94);
-    box-shadow: 0 14px 30px rgba(22, 53, 86, 0.13);
-  }
-
-  /* Cinema-grade true dissolve: outgoing stays solid underneath, incoming glides over top */
-  .slide {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    opacity: 0;
-    transform: scale(1.028);
-    transition: none;
-    pointer-events: none;
-    backface-visibility: hidden;
-    will-change: opacity, transform;
-  }
-
-  .slide.is-prev {
-    z-index: 1;
-    opacity: 1;
-    transform: scale(1);
-    transition: none;
-  }
-
-  .slide.is-active {
-    z-index: 2;
-    opacity: 1;
-    transform: scale(1);
-    transition:
-      opacity 1350ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 1650ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .slide :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .fluted-strip {
-    position: absolute;
-    top: 2.5%;
-    bottom: 2.5%;
-    left: 59%;
-    width: 18%;
-    z-index: 4;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.30) 0px,
-      rgba(255, 255, 255, 0.08) 7px,
-      rgba(255, 255, 255, 0.28) 12px
-    );
-    backdrop-filter: blur(5px) saturate(1.06);
-    -webkit-backdrop-filter: blur(5px) saturate(1.06);
-    border-left: 1px solid rgba(255, 255, 255, 0.56);
-    border-right: 1px solid rgba(255, 255, 255, 0.34);
-  }
-
-  /* Whisper caption & quiet transport bar */
-  .carousel-meta {
-    margin-top: 14px;
-    width: min(510px, 100%);
-    padding-inline: 4% 2%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .carousel-caption {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 0.92rem;
-    color: var(--ink-faint);
-    opacity: 1;
-    transition: opacity 280ms ease;
-  }
-
-  .carousel-caption.is-fading {
-    opacity: 0;
-  }
-
-  .carousel-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .ctrl-btn {
-    appearance: none;
-    display: inline-grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink-faint);
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 160ms ease, transform 140ms var(--ease-out);
-  }
-
-  .ctrl-btn:hover {
-    color: var(--ink);
-  }
-
-  .ctrl-btn:active {
-    transform: scale(0.94);
-  }
-
-  .ctrl-btn .icon-play {
-    display: none;
-  }
-
-  .ctrl-btn[aria-pressed="true"] .icon-pause {
-    display: none;
-  }
-
-  .ctrl-btn[aria-pressed="true"] .icon-play {
-    display: block;
-  }
-
-  @media (max-width: 900px) {
-    .desktop-nav {
-      display: none;
-    }
-
-    .home-main {
-      padding-top: calc(clamp(36px, 6vh, 56px) + env(safe-area-inset-top, 0px));
-    }
-
-    .home-text {
-      max-width: none;
-    }
-
-    .mobile-inline-nav {
-      display: inline-flex;
-    }
-
-    .home-stage {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-
-    .photo-stage {
-      align-items: center;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .slide,
-    .slide.is-active {
-      transform: none;
-      transition: opacity 220ms ease;
-    }
-  }
-</style>

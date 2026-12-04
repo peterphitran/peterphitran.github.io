@@ -1,4 +1,6 @@
 ---
+import "../styles/components/page-hero.css";
+
 interface Props {
   title: string;
   intro: string;
@@ -12,16 +14,3 @@ const { title, intro, compact = false } = Astro.props;
   <h1 id="page-hero-title" class="page-title">{title}</h1>
   <p class="page-intro">{intro}</p>
 </header>
-
-<style>
-  .page-hero {
-    padding-bottom: 1.85rem;
-    margin-bottom: 2.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .page-hero--compact {
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.9rem;
-  }
-</style>

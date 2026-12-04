@@ -1,7 +1,5 @@
 /* ------------------------------------------------------------------
-   theme.css — sunlit paper & cobalt ink theme
-   Opening-sequence split chalk/slate paper for reading surfaces,
-   ending-sequence seafoam/periwinkle light washes for experience surfaces.
+   base/theme.css — design tokens, reset, typography, and shared shells
    ------------------------------------------------------------------ */
 
 :root {
@@ -17,7 +15,6 @@
   --ink-600: #467096;
 
   /* Semantic roles */
-  --page-background: var(--chalk-100);
   --paper: var(--chalk-100);
   --paper-raised: rgba(245, 245, 241, 0.78);
   --ink: var(--ink-900);
@@ -26,18 +23,12 @@
   --ink-faint: var(--ink-600);
   --line: rgba(22, 53, 86, 0.13);
   --line-strong: rgba(22, 53, 86, 0.28);
-  --pen: var(--ink-900);
-  --pen-strong: #0e2640;
-  --honey: rgba(49, 90, 130, 0.42);
-  --moss-deep: var(--ink-900);
   --selection-bg: rgba(154, 190, 224, 0.36);
 
   /* Type */
   --font-display: "Shippori Mincho", "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --font-body: "Ysabeau Office Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-hand: "Newsreader Variable", Georgia, serif;
-  --font-utility: "Ysabeau Office Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-caps: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
 
   /* Motion */
@@ -144,7 +135,7 @@ p {
 }
 
 a {
-  color: var(--pen);
+  color: var(--ink);
   text-decoration-color: rgba(22, 53, 86, 0.30);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -152,8 +143,8 @@ a {
 }
 
 a:hover {
-  color: var(--pen-strong);
-  text-decoration-color: var(--pen-strong);
+  color: #0e2640;
+  text-decoration-color: #0e2640;
 }
 
 a:focus-visible,
@@ -167,25 +158,6 @@ summary:focus-visible {
 .shell {
   width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
   margin-inline: auto;
-}
-
-.page {
-  flex: 1;
-  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
-  margin-inline: auto;
-  padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 8vw, 92px);
-}
-
-.page--narrow {
-  width: min(760px, calc(100% - clamp(48px, 8vw, 112px)));
-}
-
-.page--reading {
-  width: min(760px, calc(100% - clamp(48px, 8vw, 112px)));
-}
-
-.page--wide {
-  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
 }
 
 .skip-link {
@@ -210,15 +182,6 @@ summary:focus-visible {
   opacity: 1;
   pointer-events: auto;
   clip-path: none;
-}
-
-.note {
-  font-family: var(--font-hand);
-  font-size: 1.05rem;
-  color: var(--ink-soft);
-  display: inline-block;
-  line-height: 1.5;
-  font-style: italic;
 }
 
 .page-title {
@@ -252,11 +215,6 @@ summary:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.meta.note {
-  font-style: normal;
-}
-
-/* Reading layout: main prose column + quiet right margin over slate split */
 .read-grid {
   display: grid;
   grid-template-columns: minmax(0, 700px) minmax(0, 1fr);
@@ -268,48 +226,6 @@ summary:focus-visible {
   min-width: 0;
 }
 
-.read-grid__margin {
-  position: sticky;
-  top: 48px;
-  padding-top: 10px;
-  min-width: 0;
-}
-
-.margin-whisper {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.95rem;
-  line-height: 1.56;
-  color: var(--ink-soft);
-  max-width: 24ch;
-}
-
-.body summary {
-  color: var(--ink) !important;
-}
-
-.body :where(code, pre, table, blockquote, th, td) {
-  border-color: var(--line-strong);
-}
-
-.body table {
-  display: table !important;
-  max-width: 100%;
-  table-layout: fixed;
-  overflow-wrap: anywhere;
-}
-
-.body :where(th, td) {
-  border-color: var(--line-strong) !important;
-  overflow-wrap: anywhere;
-}
-
-.body pre {
-  overflow-x: auto;
-  background: rgba(245, 245, 241, 0.86) !important;
-}
-
 @media (max-width: 920px) {
   .ground-split {
     background: var(--chalk-100);
@@ -319,19 +235,10 @@ summary:focus-visible {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-
-  .read-grid__margin {
-    position: static;
-    padding-top: 0;
-  }
 }
 
 @media (max-width: 600px) {
-  .shell,
-  .page,
-  .page--narrow,
-  .page--reading,
-  .page--wide {
+  .shell {
     width: calc(100% - 48px);
   }
 }

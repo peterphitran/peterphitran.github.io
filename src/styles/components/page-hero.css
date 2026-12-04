@@ -1,0 +1,10 @@
+.page-hero {
+  padding-bottom: 1.85rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-hero--compact {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.9rem;
+}

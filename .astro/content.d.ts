@@ -172,16 +172,6 @@ declare module 'astro:content' {
   rendered?: RenderedContent;
   filePath?: string;
 }>;
-"topics": Record<string, {
-  id: string;
-  render(): Render[".md"];
-  slug: string;
-  body: string;
-  collection: "topics";
-  data: InferEntrySchema<"topics">;
-  rendered?: RenderedContent;
-  filePath?: string;
-}>;
 
 	};
 
