@@ -83,8 +83,9 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
                     sizes="(max-width: 900px) 76vw, 420px"
                     format="webp"
                     quality={90}
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    fetchpriority={idx === 0 ? "high" : undefined}
+                    loading="eager"
+                    decoding="async"
+                    fetchpriority={idx === 0 ? "high" : "low"}
                   />
                 </div>
               ))}
@@ -107,7 +108,9 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
                     sizes="(max-width: 900px) 44vw, 240px"
                     format="webp"
                     quality={90}
-                    loading={idx === 0 ? "eager" : "lazy"}
+                    loading="eager"
+                    decoding="async"
+                    fetchpriority={idx === 0 ? "high" : "low"}
                   />
                 </div>
               ))}
@@ -172,18 +175,61 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let paused = reducedMotion.matches;
         let timer = null;
+        let cleanupTimer = null;
+        let captionTimer = null;
+
+        // Pre-decode all carousel images quietly in the background so transitions never hitch
+        root.querySelectorAll("img").forEach((img) => {
+          if (img.decode) img.decode().catch(() => {});
+        });
 
         function render(nextIndex) {
-          index = (nextIndex + total) % total;
+          const target = (nextIndex + total) % total;
+          if (target === index) return;
+          const prev = index;
+          index = target;
+
+          if (cleanupTimer !== null) {
+            window.clearTimeout(cleanupTimer);
+            cleanupTimer = null;
+          }
+
           mains.forEach((el, i) => {
-            const on = i === index;
-            el.classList.toggle("is-active", on);
-            el.setAttribute("aria-hidden", String(!on));
+            el.classList.remove("is-prev", "is-active");
+            if (i === prev) {
+              el.classList.add("is-prev");
+              el.setAttribute("aria-hidden", "true");
+            } else if (i === target) {
+              el.setAttribute("aria-hidden", "false");
+            } else {
+              el.setAttribute("aria-hidden", "true");
+            }
           });
           subs.forEach((el, i) => {
-            el.classList.toggle("is-active", i === index);
+            el.classList.remove("is-prev", "is-active");
+            if (i === prev) el.classList.add("is-prev");
           });
-          if (captionEl) captionEl.textContent = captions[index] || "";
+
+          // Force layout flush so the incoming slide starts cleanly from opacity: 0
+          void mains[target].offsetWidth;
+
+          mains[target].classList.add("is-active");
+          subs[target].classList.add("is-active");
+
+          if (captionEl) {
+            if (captionTimer !== null) window.clearTimeout(captionTimer);
+            captionEl.classList.add("is-fading");
+            captionTimer = window.setTimeout(() => {
+              captionEl.textContent = captions[target] || "";
+              captionEl.classList.remove("is-fading");
+            }, 260);
+          }
+
+          cleanupTimer = window.setTimeout(() => {
+            mains[prev]?.classList.remove("is-prev");
+            subs[prev]?.classList.remove("is-prev");
+            cleanupTimer = null;
+          }, 1500);
         }
 
         function syncToggle() {
@@ -456,22 +502,33 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     box-shadow: 0 14px 30px rgba(22, 53, 86, 0.13);
   }
 
-  /* Synchronized crossfade slides */
+  /* Cinema-grade true dissolve: outgoing stays solid underneath, incoming glides over top */
   .slide {
     position: absolute;
     inset: 0;
+    z-index: 0;
     opacity: 0;
-    transform: scale(1.018);
-    transition:
-      opacity 900ms var(--ease-out),
-      transform 1100ms var(--ease-out);
+    transform: scale(1.028);
+    transition: none;
     pointer-events: none;
+    backface-visibility: hidden;
+    will-change: opacity, transform;
+  }
+
+  .slide.is-prev {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(1);
+    transition: none;
   }
 
   .slide.is-active {
+    z-index: 2;
     opacity: 1;
     transform: scale(1);
-    z-index: 2;
+    transition:
+      opacity 1350ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1650ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .slide :global(img) {
@@ -482,8 +539,8 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
 
   .fluted-strip {
     position: absolute;
-    top: 4%;
-    bottom: 4%;
+    top: 2.5%;
+    bottom: 2.5%;
     left: 59%;
     width: 18%;
     z-index: 4;
@@ -516,7 +573,12 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     font-style: italic;
     font-size: 0.92rem;
     color: var(--ink-faint);
-    transition: opacity 240ms ease;
+    opacity: 1;
+    transition: opacity 280ms ease;
+  }
+
+  .carousel-caption.is-fading {
+    opacity: 0;
   }
 
   .carousel-controls {
@@ -572,9 +634,10 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .slide {
+    .slide,
+    .slide.is-active {
       transform: none;
-      transition: opacity 200ms ease;
+      transition: opacity 220ms ease;
     }
   }
 </style>
