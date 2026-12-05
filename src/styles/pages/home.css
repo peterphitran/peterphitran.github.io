@@ -400,8 +400,8 @@ html.home-html {
 
   .home-main {
     min-height: 100lvh;
-    padding-top: calc(clamp(56px, 8vh, 76px) + env(safe-area-inset-top, 0px));
-    padding-bottom: clamp(48px, 7vh, 72px);
+    padding-top: calc(clamp(36px, 5vh, 52px) + env(safe-area-inset-top, 0px));
+    padding-bottom: clamp(64px, 9vh, 88px);
   }
 
   .home-text {
