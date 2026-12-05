@@ -1,11 +1,5 @@
 html.home-html {
-  background-color: #e5eeec;
-  background-image:
-    radial-gradient(62% 58% at 14% 22%, rgba(164, 206, 198, 0.46), transparent 68%),
-    radial-gradient(58% 54% at 86% 24%, rgba(146, 184, 224, 0.44), transparent 68%),
-    radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
-    linear-gradient(180deg, #e5eeec 0%, #eaf1ef 16%, #eff2ef 56%, #e6edf5 100%);
-  background-repeat: no-repeat;
+  background-color: #edf1ef;
   min-height: 100%;
 }
 
@@ -14,21 +8,35 @@ html.home-html {
   background: transparent;
 }
 
-/* Sunlit after-rain mineral wash with top edge matched to html for seamless iOS Safari status bar */
+/* Sunlit after-rain mineral wash masked to 0 at top & bottom edges so iOS Safari bars blend seamlessly */
 .ground-wash {
   position: fixed;
-  top: -120px;
-  right: 0;
-  bottom: -120px;
-  left: 0;
+  inset: 0;
   z-index: -3;
   pointer-events: none;
   background:
-    linear-gradient(180deg, #e5eeec 0%, transparent 18%),
-    radial-gradient(62% 58% at 14% 22%, rgba(164, 206, 198, 0.46), transparent 68%),
-    radial-gradient(58% 54% at 86% 24%, rgba(146, 184, 224, 0.44), transparent 68%),
-    radial-gradient(48% 50% at 80% 88%, rgba(238, 206, 198, 0.36), transparent 68%),
-    linear-gradient(160deg in oklch, #e5eeec 0%, #eff2ef 54%, #e6edf5 100%);
+    radial-gradient(66% 56% at 14% 28%, rgba(154, 202, 192, 0.56), transparent 68%),
+    radial-gradient(62% 54% at 86% 30%, rgba(138, 180, 224, 0.54), transparent 68%),
+    radial-gradient(54% 48% at 76% 74%, rgba(240, 202, 190, 0.44), transparent 68%),
+    linear-gradient(160deg in oklch, #e6efec 0%, #edf1ef 52%, #e4ecf5 100%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 7%,
+    #000000 18%,
+    #000000 80%,
+    rgba(0, 0, 0, 0.45) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 7%,
+    #000000 18%,
+    #000000 80%,
+    rgba(0, 0, 0, 0.45) 92%,
+    transparent 100%
+  );
 }
 
 .home-main {
@@ -358,9 +366,9 @@ html.home-html {
   }
 
   .home-main {
-    min-height: 100svh;
+    min-height: 100lvh;
     padding-top: calc(clamp(44px, 7vh, 64px) + env(safe-area-inset-top, 0px));
-    padding-bottom: clamp(56px, 9vh, 88px);
+    padding-bottom: clamp(72px, 12vh, 110px);
   }
 
   .home-text {
