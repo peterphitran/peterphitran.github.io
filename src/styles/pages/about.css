@@ -33,10 +33,9 @@
   );
 }
 
-/* Opening bio block: one clean hairline separates About from the work below */
+/* Opening bio block */
 .about-intro {
-  padding-bottom: 2.75rem;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.75rem;
 }
 
 .about-bio {
