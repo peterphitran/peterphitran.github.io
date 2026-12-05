@@ -9,9 +9,7 @@ import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/ysabeau-office";
 import "@fontsource-variable/ysabeau-office/wght-italic.css";
 import "@fontsource-variable/ysabeau-sc";
-import { getImage } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import coverImage from "../assets/gallery/dscf0915.jpg";
 import PageHero from "../components/PageHero.astro";
 
 interface HeroOptions {
@@ -30,15 +28,14 @@ interface Props {
 
 const {
   title,
-  description = "Peter Tran, Computer Science & Mathematics at UT Arlington.",
+  description,
   wide = false,
   reading = false,
   hero,
   backHref = "/",
 } = Astro.props;
 
-const ogAsset = await getImage({ src: coverImage, width: 1200, format: "jpeg", quality: 84 });
-const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toString();
+const socialImage = new URL("/og-preview.png", Astro.site ?? Astro.url.origin).toString();
 ---
 
 <!doctype html>
@@ -49,11 +46,15 @@ const socialImage = new URL(ogAsset.src, Astro.site ?? Astro.url.origin).toStrin
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#e9ebe6" />
     <title>{title === "Home" ? "Peter Tran" : `${title} · Peter Tran`}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title === "Home" ? "Peter Tran" : `${title} · Peter Tran`} />
-    <meta property="og:description" content={description} />
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={title === "Home" ? "hey! i'm peter" : `${title} · Peter Tran`} />
+    {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content="website" />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
     <ClientRouter />
   </head>
 
