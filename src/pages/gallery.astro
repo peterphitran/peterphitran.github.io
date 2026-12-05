@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { galleryChapters } from "../data/gallery";
+import impressionSketch from "../assets/impression-sketch.png";
 import "../styles/pages/gallery/index.css";
 ---
 
@@ -14,6 +15,18 @@ import "../styles/pages/gallery/index.css";
     compact: true,
   }}
 >
+  <div class="impression-backdrop" aria-hidden="true">
+    <Image
+      src={impressionSketch}
+      alt=""
+      widths={[900, 1400, 1920]}
+      sizes="40vw"
+      format="webp"
+      quality={88}
+      loading="eager"
+    />
+  </div>
+
   <div class="album-grid">
     {galleryChapters.map((album, idx) => {
       const cover = album.photos[0];
