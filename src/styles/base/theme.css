@@ -57,7 +57,7 @@ html {
 body {
   min-height: 100dvh;
   margin: 0;
-  background: transparent;
+  background-color: var(--paper);
   color: var(--ink-body);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -66,6 +66,7 @@ body {
   flex-direction: column;
   overflow-x: hidden;
   position: relative;
+  isolation: isolate;
 }
 
 ::selection {
@@ -107,13 +108,10 @@ body:has(.page--reading) .ground-split {
   );
 }
 
-/* Subtle cotton-paper fiber */
+/* Subtle cotton-paper fiber (document-flow overlay so iOS Safari never detects a fixed edge layer) */
 .paper-grain {
-  position: fixed;
-  top: -120px;
-  right: 0;
-  bottom: -120px;
-  left: 0;
+  position: absolute;
+  inset: 0;
   z-index: 80;
   pointer-events: none;
   opacity: 0.04;
@@ -228,7 +226,7 @@ summary:focus-visible {
 
 @media (max-width: 920px) {
   .ground-split {
-    background: var(--chalk-100);
+    display: none;
   }
 
   .read-grid {
