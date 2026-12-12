@@ -7,6 +7,12 @@ import "../styles/pages/about.css";
 
 const projects = [
   {
+    name: "Physical Trust Boundary",
+    description:
+      "Post-trained Ministral-3-8B in Halo 1.3.0 to resist physical prompt injections and visual hazards (0.000 to 0.846), plus 4-frame robot video streams.",
+    href: "/blog/physical-trust-boundary",
+  },
+  {
     name: "Plant-Pal",
     description: "IoT houseplant sensors paired with gpt-oss-20b.",
     href: "https://github.com/Peter-Phi-Tran/Plant-Pal",
@@ -76,7 +82,13 @@ const fmtShort = (d: string) =>
             <li>
               <h3>
                 {project.href ? (
-                  <a href={project.href} target="_blank" rel="noreferrer">{project.name}</a>
+                  <a
+                    href={project.href}
+                    target={project.href.startsWith("http") ? "_blank" : undefined}
+                    rel={project.href.startsWith("http") ? "noreferrer" : undefined}
+                  >
+                    {project.name}
+                  </a>
                 ) : (
                   project.name
                 )}
