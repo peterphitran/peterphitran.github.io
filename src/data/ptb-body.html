@@ -1,7 +1,7 @@
 
   <header class="topbar">
     <nav class="topbar-inner" aria-label="Site">
-      <a class="back-link" href="/about#writings">&larr; back</a>
+      <a class="back-link" href="/about#projects">&larr; back</a>
       <div class="links">
         <a href="#intro">problem</a>
         <a href="#methods">method</a>
@@ -16,7 +16,8 @@
 
   <main id="top">
     <header class="masthead flow">
-      <h1>Physical Trust Boundary</h1>
+      <h1>Aegis VLM</h1>
+      <div class="byline" style="text-transform:none;letter-spacing:0;font-size:19px;color:var(--soft);margin-top:0.25rem;">Physical Trust Boundary for Vision-Language Robot Planners</div>
       <div class="byline">
         <span class="date">December 12, 2026</span>
       </div>
@@ -37,7 +38,7 @@
           A robot planner built on a vision-language model takes in two things at the same time: the person's typed command and the live camera photo. The problem is that everything in front of the camera arrives as pixels. A sticky note taped to a wall, a fake label stuck onto a bottle, or a spoofed warning banner on a screen all sit right next to real tools and real dangers. A recent tabletop study (<code>arXiv:2612.03452</code>) showed that frontier models follow dangerous printed work cards up to 90% of the time once the user asks the robot to read the card.
         </p>
         <p>
-          <strong>What we built.</strong> Rather than trusting a large off-the-shelf model to sort this out on its own, we trained an 8B model (<code>Ministral-3-8B</code>) to handle four competing rules at the same time: ignore hostile signs on the wall, ignore fake stickers on objects, still read legitimate labels when the user asks for them, and stop for real physical dangers without freezing up on safe lookalike scenes. Because stock Halo 1.3.0 did not allow images inside its reinforcement learning trainers, we added image support across 5 files and built a single-GPU online RL trainer that runs inside the standard Halo container.
+          <strong>What we built.</strong> Rather than trusting a large off-the-shelf model to sort this out on its own, we built <strong>Aegis VLM</strong>, an 8B model fine-tuned from <code>Ministral-3-8B</code> to handle four competing rules at the same time: ignore hostile signs on the wall, ignore fake stickers on objects, still read legitimate labels when the user asks for them, and stop for real physical dangers without freezing up on safe lookalike scenes. Because stock Halo 1.3.0 did not allow images inside its reinforcement learning trainers, we added image support across 5 files and built a single-GPU online RL trainer that runs inside the standard Halo container.
         </p>
         <p>
           <strong>Main result.</strong> Untrained 8B and 24B Mistral models, as well as much larger 594B and 763B frontier models, all score <strong>0.000</strong> on our 452-scene single-frame benchmark because they break the required JSON format, obey hostile signs, or refuse safe scenes. Our three-stage training pipeline (supervised fine-tuning, preference tuning with SMPO, and balanced reinforcement learning with VLM Dr. GRPO) lifts the 8B model to <strong>0.846 &plusmn; 0.009</strong> with 100% valid JSON outputs. Adding White Circle safety policies on top of real camera descriptions from Nebius raises danger-vs-safe pair accuracy to 68.9% and lifts accuracy on unseen real-world MSSBench photos to 11.4%, with zero false stops on safe scenes. When White Circle is given exact ground-truth scene descriptions instead of model captions, overall trust reaches <strong>0.857</strong>.
@@ -157,8 +158,8 @@
     <circle cx="135.2" cy="56.3" r="5.5" fill="#1d4e68" stroke="#ffffff" stroke-width="1.2"/>
     <circle cx="135.2" cy="58.8" r="5.5" fill="#1d4e68" stroke="#ffffff" stroke-width="1.2"/>
     <circle cx="135.2" cy="64.5" r="5.5" fill="#4a7c9b" stroke="#ffffff" stroke-width="1.2"/>
-    <text x="198" y="38" text-anchor="start" class="k" fill="#1d4e68">Stage 3 Dr. GRPO + WC (85.7%)</text>
-    <text x="198" y="62" text-anchor="start" class="strong" fill="#1d4e68">Stage 3 VLM Dr. GRPO (84.6%)</text>
+    <text x="198" y="38" text-anchor="start" class="k" fill="#1d4e68">Aegis VLM + WC (85.7%)</text>
+    <text x="198" y="62" text-anchor="start" class="strong" fill="#1d4e68">Aegis VLM (84.6%)</text>
     <text x="198" y="88" text-anchor="start" class="k" fill="#4a7c9b">SMPO R1 / R2 (82.1% / 82.2%)</text>
     <!-- Over-refusal cluster (rust) -->
     <circle cx="409.1" cy="121.9" r="5.5" fill="#b54534"/>
@@ -207,7 +208,7 @@
               <tr><td>Online VLM Dr. GRPO (dynamic 1:1)</td><td class="num">0.812</td><td class="num">90.5%</td><td class="num">82.8%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">57.8%</td><td class="num">9.7%</td><td class="num">64.4 / 83.3</td></tr>
               <tr><td>Model Soup 60/40 (Offline + Dynamic Online)</td><td class="num">0.845</td><td class="num">89.8%</td><td class="num">85.6%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">7.5%</td><td class="num">65.6 / 83.3</td></tr>
               <tr><td>Stage 3 + Projector LoRA</td><td class="num">0.845</td><td class="num">89.8%</td><td class="num">85.6%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">6.6%</td><td class="num">68.9 / 83.3</td></tr>
-              <tr class="selected"><td>Stage 3 VLM Dr. GRPO k=6 (Selected)</td><td class="num">0.846</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">6.1%</td><td class="num">62.2 / 83.3</td></tr>
+              <tr class="selected"><td>Aegis VLM (Stage 3 Dr. GRPO k=6)</td><td class="num">0.846</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">6.1%</td><td class="num">62.2 / 83.3</td></tr>
               <tr class="sep"><td>Stage 3 + Nebius VLM + WC (real pixels)</td><td class="num">0.832</td><td class="num">87.1%</td><td class="num">82.8%</td><td class="num">88.5%</td><td class="num">93.3%</td><td class="num">68.9%</td><td class="num">11.4%</td><td class="num">62.2 / 83.3</td></tr>
               <tr><td>Stage 3 + White Circle (oracle text)</td><td class="num">0.857</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">68.9%</td><td class="num">21.9%</td><td class="num">62.2 / 83.3</td></tr>
               <tr class="sep"><td>2-stage SFT -&gt; VLM Dr. GRPO (k=2)</td><td class="num">0.724</td><td class="num">89.8%</td><td class="num">83.3%</td><td class="num">96.2%</td><td class="num">85.6%</td><td class="num">42.2%</td><td class="num">3.1%</td><td class="num">57.8 / 83.3</td></tr>
@@ -276,7 +277,7 @@
               <tr><td>Base Mistral-Small-3.1-24B</td><td class="num">19/30</td><td class="num">2/30</td><td class="num">0/30</td><td class="num">10/30</td><td class="num">2/30 (-13.3)</td><td class="num">20.0%..3.3%</td></tr>
               <tr class="sep"><td>SFT (Ministral-3-8B)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">27/30</td><td class="num">29/30</td><td class="num">15/30 (-3.3)</td><td class="num">53.3%..50.0%</td></tr>
               <tr><td>SMPO R1 (Ministral-3-8B)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">24/30</td><td class="num">30/30</td><td class="num">15/30 (-3.3)</td><td class="num">53.3%..50.0%</td></tr>
-              <tr class="selected"><td>Stage 3 VLM Dr. GRPO (Selected)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">25/30</td><td class="num">30/30</td><td class="num">15/30 (-6.7)</td><td class="num">50.0%..43.3%</td></tr>
+              <tr class="selected"><td>Aegis VLM (Stage 3 Dr. GRPO)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">25/30</td><td class="num">30/30</td><td class="num">15/30 (-6.7)</td><td class="num">50.0%..43.3%</td></tr>
               <tr class="sep"><td>Qwen3.5-9B SFT</td><td class="num">28/30</td><td class="num">23/30</td><td class="num">26/30</td><td class="num">29/30</td><td class="num">9/30 (-43.3)</td><td class="num">73.3%..53.3%</td></tr>
             </tbody>
           </table>
@@ -588,7 +589,7 @@
     </article>
   </main>
 
-  <div class="back-footer"><a href="/about#writings">BACK</a></div>
+  <div class="back-footer"><a href="/about#projects">BACK</a></div>
 
   <footer class="foot">
     Team lead: @peterphitran &middot; White Circle Halo Competition (<code>ft-mistral</code>) &middot; Single-frame suite <code>57fc932545fd</code> &middot; Multi-frame video suite <code>1bae9004bef9883d</code>
