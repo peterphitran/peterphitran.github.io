@@ -224,6 +224,7 @@ html.home-html {
 
 /* Cinema-grade true dissolve: outgoing stays solid underneath, incoming glides over top */
 .slide {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -233,6 +234,12 @@ html.home-html {
   pointer-events: none;
   backface-visibility: hidden;
   will-change: opacity, transform;
+}
+
+.slide.is-warm,
+.slide.is-prev,
+.slide.is-active {
+  display: block;
 }
 
 .slide.is-prev {

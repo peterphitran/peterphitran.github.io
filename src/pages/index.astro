@@ -4,8 +4,8 @@ import { ClientRouter } from "astro:transitions";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { heroPairs } from "../data/gallery";
-import "@fontsource/shippori-mincho/400.css";
-import "@fontsource/shippori-mincho/500.css";
+import "@fontsource/shippori-mincho/latin-400.css";
+import "@fontsource/shippori-mincho/latin-500.css";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/ysabeau-office";
@@ -79,11 +79,11 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
                   <Image
                     src={pair.main}
                     alt={pair.mainAlt}
-                    widths={[800, 1200, 1600]}
-                    sizes="(max-width: 900px) 76vw, 420px"
+                    widths={[480, 760, 1080]}
+                    sizes="(max-width: 900px) 68vw, 360px"
                     format="webp"
-                    quality={90}
-                    loading="eager"
+                    quality={82}
+                    loading={idx === 0 ? "eager" : "lazy"}
                     decoding="async"
                     fetchpriority={idx === 0 ? "high" : "low"}
                   />
@@ -102,11 +102,11 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
                   <Image
                     src={pair.sub}
                     alt=""
-                    widths={[600, 960, 1280]}
-                    sizes="(max-width: 900px) 44vw, 240px"
+                    widths={[320, 520, 760]}
+                    sizes="(max-width: 900px) 39vw, 210px"
                     format="webp"
-                    quality={90}
-                    loading="eager"
+                    quality={82}
+                    loading={idx === 0 ? "eager" : "lazy"}
                     decoding="async"
                     fetchpriority={idx === 0 ? "high" : "low"}
                   />
@@ -175,13 +175,26 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
         let cleanupTimer = null;
         let captionTimer = null;
 
-        root.querySelectorAll("img").forEach((img) => {
-          if (img.decode) img.decode().catch(() => {});
-        });
+        function warmSlide(idx) {
+          const target = (idx + total) % total;
+          for (const el of [mains[target], subs[target]]) {
+            if (!el) continue;
+            el.classList.add("is-warm");
+            const img = el.querySelector("img");
+            if (!img || img.dataset.warmed === "1") continue;
+            img.dataset.warmed = "1";
+            img.loading = "eager";
+            if (img.decode) img.decode().catch(() => {});
+          }
+        }
+
+        let warmTimer = window.setTimeout(() => warmSlide(1), 1600);
 
         function render(nextIndex) {
           const target = (nextIndex + total) % total;
           if (target === index) return;
+          warmSlide(target);
+          warmSlide(target + 1);
           const prev = index;
           index = target;
 
@@ -268,7 +281,14 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
           else if (!paused) start();
         });
 
-        document.addEventListener("astro:before-swap", stop, { once: true });
+        document.addEventListener(
+          "astro:before-swap",
+          () => {
+            stop();
+            window.clearTimeout(warmTimer);
+          },
+          { once: true }
+        );
 
         syncToggle();
         start();

@@ -23,8 +23,8 @@ import "../styles/pages/commonplace/index.css";
       widths={[600, 900, 1200]}
       sizes="40vw"
       format="webp"
-      quality={88}
-      loading="eager"
+      quality={82}
+      loading="lazy"
     />
   </div>
 
@@ -65,10 +65,10 @@ import "../styles/pages/commonplace/index.css";
                 <Image
                   src={cover.src}
                   alt={cover.alt}
-                  widths={[600, 1000, 1400]}
-                  sizes="(max-width: 720px) 92vw, 480px"
+                  widths={[400, 720, 1000]}
+                  sizes="(max-width: 720px) 92vw, 360px"
                   format="webp"
-                  quality={90}
+                  quality={82}
                   loading={idx < 2 ? "eager" : "lazy"}
                   decoding="async"
                 />
