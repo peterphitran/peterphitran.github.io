@@ -9,14 +9,15 @@ const { showHome = false } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
   ...(showHome ? [{ label: "home", href: "/" }] : []),
-  { label: "about", href: "/about" },
-  { label: "commonplace", href: "/commonplace" },
+  { label: "about", href: "/about/" },
+  { label: "commonplace", href: "/commonplace/" },
 ];
 
-const current = (href: string) =>
-  href === "/"
-    ? path === "/" ? "page" : undefined
-    : path === href || path.startsWith(`${href}/`) ? "page" : undefined;
+const current = (href: string) => {
+  if (href === "/") return path === "/" ? "page" : undefined;
+  const base = href.endsWith("/") ? href.slice(0, -1) : href;
+  return path === base || path === href || path.startsWith(`${base}/`) ? "page" : undefined;
+};
 ---
 
 <header class="portfolio-nav">
