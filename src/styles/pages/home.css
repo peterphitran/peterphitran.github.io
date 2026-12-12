@@ -55,37 +55,13 @@ html.home-html {
   text-wrap: balance;
 }
 
-.caret {
-  display: inline-block;
-  width: 1.5px;
-  height: 0.78em;
-  margin-left: 7px;
-  vertical-align: -0.05em;
-  background: var(--ink-faint);
-  opacity: 0.65;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .caret {
-    animation: caret-settle 1.05s steps(2, end) 3 both;
-  }
-
   .enter-lead {
     animation: rise-lead 540ms var(--ease-out) both;
   }
 
   .enter-photo {
     animation: photo-settle 620ms var(--ease-out) 150ms both;
-  }
-}
-
-@keyframes caret-settle {
-  0%,
-  100% {
-    opacity: 0.65;
-  }
-  50% {
-    opacity: 0;
   }
 }
 
