@@ -63,6 +63,7 @@
   .topbar a { color: var(--ink); text-decoration: none; }
   .topbar a:hover { color: var(--accent); }
   .links { display: flex; gap: clamp(0.9rem, 2.5vw, 1.6rem); flex-wrap: wrap; }
+  @media (max-width: 720px) { .topbar .links { display: none; } }
 
   .flow {
     display: grid;
