@@ -1,0 +1,220 @@
+/* Full-bleed grained Prague etching blended directly into the blue-slate panel */
+.prague-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(50% + 260px);
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.prague-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  mix-blend-mode: multiply;
+  opacity: 0.80;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0.92) 20%,
+    rgba(0, 0, 0, 1) 82%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0.92) 20%,
+    rgba(0, 0, 0, 1) 82%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
+}
+
+/* Quiet small-caps editorial tabs */
+.cp-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.75rem;
+  margin: 0 0 2.4rem;
+}
+
+.cp-tab {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: var(--font-caps);
+  font-size: 0.94rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+
+.cp-tab:hover {
+  color: var(--ink);
+}
+
+.cp-tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.cp-panel[hidden] {
+  display: none;
+}
+
+/* Photos album shelf */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.album-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+.album-card--offset {
+  margin-top: clamp(0px, 2.5vw, 32px);
+}
+
+.album-cover {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #dce2e6;
+  box-shadow: 0 14px 32px rgba(22, 53, 86, 0.09);
+}
+
+.album-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .album-card:hover .album-cover img {
+    transform: scale(1.024);
+  }
+}
+
+.album-meta {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.album-meta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.album-card:hover .album-meta h2 {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+/* Media / shelf entries & empty placeholders */
+.cp-shelf {
+  max-width: 680px;
+}
+
+.cp-empty {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink-faint);
+}
+
+.cp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.cp-item__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.cp-item h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cp-item__creator {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+}
+
+.cp-item__note {
+  margin: 0.25rem 0 0;
+  color: var(--ink-body);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 960px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .prague-backdrop {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cp-tabs {
+    gap: 0.3rem 1.25rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .cp-tab {
+    font-size: 0.88rem;
+    letter-spacing: 0.12em;
+  }
+
+  .album-grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .album-card--offset {
+    margin-top: 0;
+  }
+
+  .album-cover {
+    aspect-ratio: 4 / 3;
+  }
+}

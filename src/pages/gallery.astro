@@ -1,60 +1,16 @@
 ---
-import { Image } from "astro:assets";
-import Base from "../layouts/Base.astro";
-import { galleryChapters } from "../data/gallery";
-import impressionSketch from "../assets/impression-sketch.png";
-import "../styles/pages/gallery/index.css";
+// Redirect legacy /gallery bookmarks to /commonplace
 ---
 
-<Base
-  title="Gallery"
-  description="Photo albums by Peter Tran."
-  wide
-  hero={{
-    intro: "Shots of whatever I point a camera at.",
-    compact: true,
-  }}
->
-  <div class="impression-backdrop" aria-hidden="true">
-    <Image
-      src={impressionSketch}
-      alt=""
-      widths={[900, 1400, 1920]}
-      sizes="40vw"
-      format="webp"
-      quality={88}
-      loading="eager"
-    />
-  </div>
-
-  <div class="album-grid">
-    {galleryChapters.map((album, idx) => {
-      const cover = album.photos[0];
-      return (
-        <a
-          href={`/gallery/${album.id}`}
-          class:list={["album-card", { "album-card--offset": idx % 2 === 1 }]}
-        >
-          <div class="album-cover">
-            <Image
-              src={cover.src}
-              alt={cover.alt}
-              widths={[600, 1000, 1400]}
-              sizes="(max-width: 720px) 92vw, 480px"
-              format="webp"
-              quality={90}
-              loading={idx < 2 ? "eager" : "lazy"}
-              decoding="async"
-            />
-          </div>
-          <div class="album-meta">
-            <h2>{album.title}</h2>
-            <span class="meta">
-              {album.period} · {album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}
-            </span>
-          </div>
-        </a>
-      );
-    })}
-  </div>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0;url=/commonplace" />
+    <link rel="canonical" href="/commonplace" />
+    <title>Commonplace · Peter Tran</title>
+  </head>
+  <body>
+    <p>Moved to <a href="/commonplace">Commonplace</a>.</p>
+  </body>
+</html>

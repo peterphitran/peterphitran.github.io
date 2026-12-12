@@ -2,31 +2,9 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { getCollection } from "astro:content";
+import { featuredProjects } from "../data/projects";
 import matterhornSketch from "../assets/matterhorn-sketch.png";
 import "../styles/pages/about.css";
-
-const projects = [
-  {
-    name: "Aegis VLM",
-    description:
-      "RL post-trained Ministral-3-8B defending robots against physical prompt injections, visual hazards, and tampered camera streams.",
-    href: "/projects/aegis-vlm",
-  },
-  {
-    name: "Plant-Pal",
-    description: "IoT houseplant sensors paired with gpt-oss-20b.",
-    href: "https://github.com/Peter-Phi-Tran/Plant-Pal",
-  },
-  {
-    name: "Serapis",
-    description: "Clinical patient management REST backend.",
-  },
-  {
-    name: "Tachyon",
-    description: "Conversational AI agent for comparing vehicle financing.",
-    href: "https://devpost.com/software/tachyon-ruiz5h",
-  },
-];
 
 const writings = (await getCollection("blog")).sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
@@ -64,7 +42,7 @@ const fmtShort = (d: string) =>
 
         <div class="about-bio">
           <p>
-            Graph link prediction research with DIAL Labs. Previously JP Morgan Chase, Aereos,
+            Previously DIAL Labs (graph link prediction research), JP Morgan Chase, Aereos, and
             Mansfield ISD.
           </p>
           <p>
@@ -78,7 +56,7 @@ const fmtShort = (d: string) =>
         <h2 id="projects-heading" class="section-heading">Projects</h2>
 
         <ol class="project-list" role="list">
-          {projects.map((project) => (
+          {featuredProjects.map((project) => (
             <li>
               <h3>
                 {project.href ? (
@@ -93,9 +71,31 @@ const fmtShort = (d: string) =>
                   project.name
                 )}
               </h3>
-              <p>{project.description}</p>
+              <p>{project.summary}</p>
             </li>
           ))}
+
+          <li class="project-more">
+            <a href="/projects" class="project-more__link">
+              <span>More projects</span>
+              <svg
+                class="project-more__chevron"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4.25 2.5L7.75 6L4.25 9.5"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </li>
         </ol>
       </section>
 

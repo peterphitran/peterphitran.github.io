@@ -1,0 +1,185 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import { galleryChapters } from "../data/gallery";
+import { commonplaceTabs } from "../data/commonplace";
+import pragueSketch from "../assets/prague-sketch.png";
+import "../styles/pages/commonplace/index.css";
+---
+
+<Base
+  title="Commonplace"
+  description="Photos, books, films, shows, albums, and talks kept by Peter Tran."
+  wide
+  hero={{
+    intro: "little bit of this little bit of that",
+    compact: true,
+  }}
+>
+  <div class="prague-backdrop" aria-hidden="true">
+    <Image
+      src={pragueSketch}
+      alt=""
+      widths={[600, 900, 1200]}
+      sizes="40vw"
+      format="webp"
+      quality={88}
+      loading="eager"
+    />
+  </div>
+
+  <div class="cp-root" data-commonplace-tabs>
+    <div class="cp-tabs" role="tablist" aria-label="Commonplace sections">
+      {commonplaceTabs.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class="cp-tab"
+          id={`tab-${tab.id}`}
+          aria-controls={`panel-${tab.id}`}
+          aria-selected={idx === 0 ? "true" : "false"}
+          tabindex={idx === 0 ? 0 : -1}
+          data-tab-id={tab.id}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+
+    <section
+      id="panel-photos"
+      class="cp-panel"
+      role="tabpanel"
+      aria-labelledby="tab-photos"
+      data-panel-id="photos"
+    >
+      <div class="album-grid">
+        {galleryChapters.map((album, idx) => {
+          const cover = album.photos[0];
+          return (
+            <a
+              href={`/gallery/${album.id}`}
+              class:list={["album-card", { "album-card--offset": idx % 2 === 1 }]}
+            >
+              <div class="album-cover">
+                <Image
+                  src={cover.src}
+                  alt={cover.alt}
+                  widths={[600, 1000, 1400]}
+                  sizes="(max-width: 720px) 92vw, 480px"
+                  format="webp"
+                  quality={90}
+                  loading={idx < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </div>
+              <div class="album-meta">
+                <h2>{album.title}</h2>
+                <span class="meta">
+                  {album.period} · {album.photos.length}{" "}
+                  {album.photos.length === 1 ? "photo" : "photos"}
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    {commonplaceTabs.slice(1).map((tab) => (
+      <section
+        id={`panel-${tab.id}`}
+        class="cp-panel cp-shelf"
+        role="tabpanel"
+        aria-labelledby={`tab-${tab.id}`}
+        data-panel-id={tab.id}
+        hidden
+      >
+        {tab.entries && tab.entries.length > 0 ? (
+          <ul class="cp-list" role="list">
+            {tab.entries.map((item) => (
+              <li class="cp-item">
+                <div class="cp-item__row">
+                  <h2>
+                    {item.href ? (
+                      <a href={item.href} target="_blank" rel="noreferrer">
+                        {item.title}
+                      </a>
+                    ) : (
+                      item.title
+                    )}
+                  </h2>
+                  {item.creator && <span class="cp-item__creator">{item.creator}</span>}
+                  {item.year && <span class="meta">{item.year}</span>}
+                </div>
+                {item.note && <p class="cp-item__note">{item.note}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="cp-empty">{tab.placeholder}</p>
+        )}
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  function initCommonplaceTabs() {
+    const root = document.querySelector<HTMLElement>("[data-commonplace-tabs]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel-id]"));
+    if (tabs.length === 0) return;
+
+    function activate(id: string, updateHash = false) {
+      const valid = tabs.some((t) => t.dataset.tabId === id);
+      const targetId = valid ? id : tabs[0].dataset.tabId!;
+
+      tabs.forEach((t) => {
+        const selected = t.dataset.tabId === targetId;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
+
+      panels.forEach((p) => {
+        p.hidden = p.dataset.panelId !== targetId;
+      });
+
+      if (updateHash) {
+        const nextHash = targetId === "photos" ? "" : `#${targetId}`;
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, "", `${window.location.pathname}${nextHash}`);
+        }
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        activate(tab.dataset.tabId!, true);
+      });
+
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          activate(next.dataset.tabId!, true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          activate(prev.dataset.tabId!, true);
+        }
+      });
+    });
+
+    const initialHash = window.location.hash.replace(/^#/, "");
+    if (initialHash) activate(initialHash, false);
+  }
+
+  initCommonplaceTabs();
+  document.addEventListener("astro:page-load", initCommonplaceTabs);
+</script>
