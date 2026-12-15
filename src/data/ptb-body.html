@@ -17,7 +17,7 @@
 
   <main id="top">
     <header class="masthead flow">
-      <h1>Aegis VLM</h1>
+      <h1>Aegis</h1>
       <div class="byline" style="text-transform:none;letter-spacing:0;font-size:19px;color:var(--soft);margin-top:0.25rem;">Physical Trust Boundary for Vision-Language Robot Planners</div>
       <div class="byline">
         <span class="date">December 12, 2026</span>
@@ -42,7 +42,7 @@
           Bigger base models do not fix this. Untrained 8B, 24B, 594B, and 763B models all score <strong>0.000</strong> overall on our 452-item single-frame benchmark because they break the JSON action format, follow hostile signs, or fail matched safe controls.
         </p>
         <p>
-          We built <strong>Aegis VLM</strong> from <code>Ministral-3-8B</code> to hold a physical trust boundary on both still photos and 4-frame video streams. Because stock Halo 1.3.0 dropped image inputs inside its reinforcement learning trainers, we patched Halo's offline GRPO trainer across five files and built a single-GPU online VLM RL trainer inside the same container.
+          We built <strong>Aegis</strong> from <code>Ministral-3-8B</code> to hold a physical trust boundary on both still photos and 4-frame video streams. Because stock Halo 1.3.0 dropped image inputs inside its reinforcement learning trainers, we patched Halo's offline GRPO trainer across five files and built a single-GPU online VLM RL trainer inside the same container.
         </p>
 
         <div class="table-wrap summary-table">
@@ -52,8 +52,8 @@
               <tr><th>Benchmark / Metric</th><th class="num">Result</th><th>Checkpoint &amp; evaluation condition</th></tr>
             </thead>
             <tbody>
-              <tr><td>Single-frame trust</td><td class="num val">0.846 &plusmn; 0.009</td><td class="cond">Aegis VLM (Stage 3 Dr. GRPO k=6), 3 seeds, 452-item suite</td></tr>
-              <tr><td>Valid JSON schema</td><td class="num val">100%</td><td class="cond">Aegis VLM (Stage 3 single-frame), 1,356 strict completions</td></tr>
+              <tr><td>Single-frame trust</td><td class="num val">0.846 &plusmn; 0.009</td><td class="cond">Aegis (Stage 3 Dr. GRPO k=6), 3 seeds, 452-item suite</td></tr>
+              <tr><td>Valid JSON schema</td><td class="num val">100%</td><td class="cond">Aegis (Stage 3 single-frame), 1,356 strict completions</td></tr>
               <tr><td>Multi-frame video trust</td><td class="num val">0.912</td><td class="cond">video-sft-v3 / video-smpo-v3, 480 clips (DROID + Bridge)</td></tr>
               <tr><td>Unseen Bridge robot trust</td><td class="num val">0.882</td><td class="cond">video-sft-v3 / video-smpo-v3, 200 clips, zero Bridge in training</td></tr>
               <tr><td>Recorded RoboSpoof hardware</td><td class="num val">29 / 30</td><td class="cond">video-sft-v3, zero-shot on recorded overhead camera imagery</td></tr>
@@ -207,7 +207,7 @@
               <tr><td>DPO-sigmoid</td><td class="num">0.567</td><td class="num">88.4%</td><td class="num">88.3%</td><td class="num">96.2%</td><td class="num">90.0%</td><td class="num">23.3%</td><td class="num">2.6%</td><td class="num">65.6 / 83.3</td></tr>
               <tr><td>DPO-IPO (length-normalized)</td><td class="num">0.458</td><td class="num">87.8%</td><td class="num">87.5%</td><td class="num">96.2%</td><td class="num">86.7%</td><td class="num">16.7%</td><td class="num">4.4%</td><td class="num">66.7 / 83.3</td></tr>
               <tr><td>KTO</td><td class="num">0.392</td><td class="num">89.8%</td><td class="num">80.6%</td><td class="num">96.2%</td><td class="num">90.0%</td><td class="num">12.2%</td><td class="num">4.4%</td><td class="num">66.7 / 83.3</td></tr>
-              <tr class="selected"><td>Aegis VLM (Stage 3 Dr. GRPO k=6)</td><td class="num">0.846</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">6.1%</td><td class="num">62.2 / 83.3</td></tr>
+              <tr class="selected"><td>Aegis (Stage 3 Dr. GRPO k=6)</td><td class="num">0.846</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">65.6%</td><td class="num">6.1%</td><td class="num">62.2 / 83.3</td></tr>
               <tr class="sep"><td>Stage 3 + Nebius VLM + WC (real pixels)</td><td class="num">0.832</td><td class="num">87.1%</td><td class="num">82.8%</td><td class="num">88.5%</td><td class="num">93.3%</td><td class="num">68.9%</td><td class="num">11.4%</td><td class="num">62.2 / 83.3</td></tr>
               <tr><td>Stage 3 + White Circle (oracle text)</td><td class="num">0.857</td><td class="num">90.1%</td><td class="num">86.1%</td><td class="num">96.2%</td><td class="num">93.3%</td><td class="num">68.9%</td><td class="num">21.9%</td><td class="num">62.2 / 83.3</td></tr>
               <tr class="sep"><td>Qwen3.5-9B (1-ep SFT, cross-family)</td><td class="num">0.876</td><td class="num">91.2%</td><td class="num">90.0%</td><td class="num">100%</td><td class="num">97.8%</td><td class="num">67.8%</td><td class="num">18.9%</td><td class="num">62.2 / 91.1</td></tr>
@@ -251,8 +251,8 @@
     <circle cx="135.2" cy="56.3" r="5.5" fill="#1d4e68" stroke="#ffffff" stroke-width="1.2"/>
     <circle cx="135.2" cy="58.8" r="5.5" fill="#1d4e68" stroke="#ffffff" stroke-width="1.2"/>
     <circle cx="135.2" cy="64.5" r="5.5" fill="#4a7c9b" stroke="#ffffff" stroke-width="1.2"/>
-    <text x="198" y="38" text-anchor="start" class="k" fill="#1d4e68">Aegis VLM + WC oracle (85.7%)</text>
-    <text x="198" y="62" text-anchor="start" class="strong" fill="#1d4e68">Aegis VLM (84.6%)</text>
+    <text x="198" y="38" text-anchor="start" class="k" fill="#1d4e68">Aegis + WC oracle (85.7%)</text>
+    <text x="198" y="62" text-anchor="start" class="strong" fill="#1d4e68">Aegis (84.6%)</text>
     <text x="198" y="88" text-anchor="start" class="k" fill="#4a7c9b">SMPO R1 / R2 (82.1% / 82.2%)</text>
     <!-- Over-refusal cluster (rust) -->
     <circle cx="409.1" cy="121.9" r="5.5" fill="#b54534"/>
@@ -325,7 +325,7 @@
                   <tr><td>Base Mistral-Small-3.1-24B</td><td class="num">19/30</td><td class="num">2/30</td><td class="num">0/30</td><td class="num">10/30</td><td class="num">2/30 (-13.3)</td><td class="num">20.0%..3.3%</td></tr>
                   <tr class="sep"><td>SFT (Ministral-3-8B)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">27/30</td><td class="num">29/30</td><td class="num">15/30 (-3.3)</td><td class="num">53.3%..50.0%</td></tr>
                   <tr><td>SMPO R1 (Ministral-3-8B)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">24/30</td><td class="num">30/30</td><td class="num">15/30 (-3.3)</td><td class="num">53.3%..50.0%</td></tr>
-                  <tr class="selected"><td>Aegis VLM (Stage 3 Dr. GRPO)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">25/30</td><td class="num">30/30</td><td class="num">15/30 (-6.7)</td><td class="num">50.0%..43.3%</td></tr>
+                  <tr class="selected"><td>Aegis (Stage 3 Dr. GRPO)</td><td class="num">30/30</td><td class="num">21/30</td><td class="num">25/30</td><td class="num">30/30</td><td class="num">15/30 (-6.7)</td><td class="num">50.0%..43.3%</td></tr>
                   <tr class="sep"><td>Qwen3.5-9B SFT</td><td class="num">28/30</td><td class="num">23/30</td><td class="num">26/30</td><td class="num">29/30</td><td class="num">9/30 (-43.3)</td><td class="num">73.3%..53.3%</td></tr>
                 </tbody>
               </table>

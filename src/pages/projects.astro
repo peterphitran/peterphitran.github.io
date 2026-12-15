@@ -33,22 +33,19 @@ import "../styles/pages/projects/index.css";
         <ol class="archive-list" role="list">
           {visibleProjects.map((project) => (
             <li class="archive-item">
-              <div class="archive-item__header">
-                <h2>
-                  {project.href ? (
-                    <a
-                      href={project.href}
-                      target={project.href.startsWith("http") ? "_blank" : undefined}
-                      rel={project.href.startsWith("http") ? "noreferrer" : undefined}
-                    >
-                      {project.name}
-                    </a>
-                  ) : (
-                    project.name
-                  )}
-                </h2>
-                {project.stack && <span class="archive-item__stack">{project.stack}</span>}
-              </div>
+              <h2>
+                {project.href ? (
+                  <a
+                    href={project.href}
+                    target={project.href.startsWith("http") ? "_blank" : undefined}
+                    rel={project.href.startsWith("http") ? "noreferrer" : undefined}
+                  >
+                    {project.name}
+                  </a>
+                ) : (
+                  project.name
+                )}
+              </h2>
               <p>{project.detail}</p>
             </li>
           ))}

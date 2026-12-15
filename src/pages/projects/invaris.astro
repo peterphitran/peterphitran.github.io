@@ -1,0 +1,881 @@
+---
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "../../styles/pages/projects/invaris.css";
+
+const title = "Invaris: Deterministic Verification for Coding Agents";
+const description =
+  "Improving the correctness to cost tradeoff of AI coding agents by replacing on the fly, token expensive verification loops with a deterministic, diff-scoped local pipeline.";
+const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title} · Peter Tran</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} · Peter Tran`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
+  </head>
+
+  <body>
+    <header class="tm-nav">
+      <nav class="tm-nav__inner" aria-label="Site navigation">
+        <a class="tm-brand" href="/">PETER TRAN</a>
+        <div class="tm-nav__links">
+          <a href="/about/">About</a>
+          <a href="/projects/">Projects</a>
+          <a class="tm-nav__hide-sm" href="/commonplace/">Commonplace</a>
+          <a href="https://github.com/peterphitran/invaris" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <header class="tm-header">
+        <h1>{title}</h1>
+        <div class="tm-byline">
+          <span class="tm-byline__author">
+            Peter Tran · <a href="https://github.com/peterphitran/invaris" target="_blank" rel="noreferrer">peterphitran/invaris</a>
+          </span>
+          <time class="tm-byline__date" datetime="2026-12-14">Dec 14, 2026</time>
+        </div>
+      </header>
+
+      <figure class="tm-hero-figure">
+        <div class="tm-hero-plate">
+          <div class="tm-toggle-wrap">
+            <div class="tm-toggle" role="group" aria-label="Verification architecture view">
+              <button type="button" class="tm-toggle__btn" data-diagram="invaris" aria-pressed="true">
+                Invaris local pipeline
+              </button>
+              <button type="button" class="tm-toggle__btn" data-diagram="baseline" aria-pressed="false">
+                Baseline agent loop
+              </button>
+            </div>
+          </div>
+
+          <div id="diagram-invaris" class="tm-panel is-active">
+            <svg
+              class="tm-diagram-desktop"
+              viewBox="0 0 820 318"
+              role="img"
+              aria-label="Invaris deterministic diff-scoped local pipeline taking verification out of the agent reasoning loop"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker id="tm-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#168459" />
+                </marker>
+                <marker id="tm-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#2b7bc2" />
+                </marker>
+                <marker id="tm-arr-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#d2473c" />
+                </marker>
+                <marker id="tm-arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#8b949e" />
+                </marker>
+              </defs>
+
+              <rect x="208" y="20" width="388" height="222" rx="14" fill="none" stroke="#d5dae0" stroke-width="1.2" stroke-dasharray="4 4" />
+              <text x="402" y="42" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" letter-spacing="0.04em" fill="#6b7280">
+                LOCAL DIFF-SCOPED GATEWAY (OUTSIDE AGENT CONTEXT)
+              </text>
+
+              <rect x="18" y="64" width="138" height="54" rx="10" fill="#dcebfa" />
+              <text x="87" y="88" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#154776">
+                Coding Agent
+              </text>
+              <text x="87" y="106" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#326391">
+                Edits patch
+              </text>
+
+              <rect x="18" y="154" width="138" height="44" rx="9" fill="#ffffff" stroke="#e0e4e8" stroke-width="1" />
+              <text x="87" y="180" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="500" fill="#252a30">
+                Git Diff
+              </text>
+
+              <path d="M 87 118 L 87 148" fill="none" stroke="#2b7bc2" stroke-width="1.5" stroke-dasharray="2.5 3" marker-end="url(#tm-arr-blue)" />
+
+              <path d="M 156 176 L 182 176 Q 192 176 192 166 L 192 100 Q 192 90 202 90 L 222 90" fill="none" stroke="#168459" stroke-width="1.6" marker-end="url(#tm-arr-green)" />
+
+              <rect x="228" y="62" width="154" height="56" rx="10" fill="#fcebd5" />
+              <text x="305" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#774410">
+                Static &amp; Anti-Tamper
+              </text>
+              <text x="305" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#8f5d2b">
+                Block deleted / weak tests
+              </text>
+
+              <path d="M 382 90 L 414 90" fill="none" stroke="#168459" stroke-width="1.6" marker-end="url(#tm-arr-green)" />
+
+              <rect x="420" y="62" width="156" height="56" rx="10" fill="#dcebfa" />
+              <text x="498" y="86" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#154776">
+                Diff-Scoped Checks
+              </text>
+              <text x="498" y="104" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#326391">
+                Impacted tests &amp; local tools
+              </text>
+
+              <path d="M 498 118 L 498 152" fill="none" stroke="#168459" stroke-width="1.6" marker-end="url(#tm-arr-green)" />
+
+              <rect x="420" y="158" width="156" height="58" rx="10" fill="#dcf1e6" />
+              <text x="498" y="182" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#14533b">
+                Test Strength Check
+              </text>
+              <text x="498" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#2c6c53">
+                Catch edge cases &amp; cheats
+              </text>
+
+              <rect x="228" y="164" width="154" height="46" rx="9" fill="#ffffff" stroke="#e0e4e8" stroke-width="1" />
+              <text x="305" y="184" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#2f353b">
+                Local Cache
+              </text>
+              <text x="305" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#6b7280">
+                Skip unchanged work
+              </text>
+
+              <path d="M 305 164 L 305 124" fill="none" stroke="#2b7bc2" stroke-width="1.4" stroke-dasharray="2.5 3" marker-end="url(#tm-arr-blue)" />
+              <path d="M 382 187 L 414 187" fill="none" stroke="#2b7bc2" stroke-width="1.4" stroke-dasharray="2.5 3" marker-end="url(#tm-arr-blue)" />
+
+              <rect x="646" y="108" width="156" height="62" rx="10" fill="#dcf1e6" />
+              <text x="724" y="135" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#14533b">
+                Structured Verdict
+              </text>
+              <text x="724" y="154" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#25674e">
+                PASS / FAIL + findings
+              </text>
+
+              <path d="M 576 187 L 608 187 Q 618 187 618 177 L 618 149 Q 618 139 628 139 L 640 139" fill="none" stroke="#168459" stroke-width="1.6" marker-end="url(#tm-arr-green)" />
+
+              <path d="M 724 108 L 724 22 Q 724 10 712 10 L 99 10 Q 87 10 87 22 L 87 58" fill="none" stroke="#2b7bc2" stroke-width="1.5" stroke-dasharray="2.5 3" marker-end="url(#tm-arr-blue)" />
+              <rect x="336" y="1" width="132" height="17" rx="4" fill="#f6f7f8" />
+              <text x="402" y="13" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#25639c">
+                straight answer only
+              </text>
+
+              <rect x="420" y="266" width="156" height="38" rx="9" fill="#ffffff" stroke="#e0e4e8" stroke-width="1" />
+              <text x="498" y="289" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#5c646d">
+                Raw logs kept on disk
+              </text>
+              <path d="M 498 216 L 498 260" fill="none" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#tm-arr-gray)" />
+            </svg>
+
+            <svg
+              class="tm-diagram-mobile"
+              viewBox="0 0 340 356"
+              role="img"
+              aria-label="Invaris deterministic diff-scoped local pipeline"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker id="tmm-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#168459" />
+                </marker>
+                <marker id="tmm-arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#8b949e" />
+                </marker>
+              </defs>
+
+              <rect x="28" y="8" width="284" height="42" rx="9" fill="#dcebfa" />
+              <text x="170" y="34" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#154776">
+                Coding Agent (Git Diff)
+              </text>
+              <line x1="170" y1="50" x2="170" y2="70" stroke="#168459" stroke-width="1.5" marker-end="url(#tmm-arr-green)" />
+
+              <rect x="12" y="76" width="316" height="174" rx="12" fill="none" stroke="#d5dae0" stroke-width="1.2" stroke-dasharray="4 4" />
+              <text x="170" y="94" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.04em" fill="#6b7280">
+                LOCAL DIFF-SCOPED GATEWAY
+              </text>
+
+              <rect x="28" y="104" width="284" height="36" rx="8" fill="#fcebd5" />
+              <text x="170" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#774410">
+                1. Static &amp; anti-tamper checks
+              </text>
+
+              <rect x="28" y="152" width="284" height="36" rx="8" fill="#dcebfa" />
+              <text x="170" y="175" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#154776">
+                2. Diff-scoped impacted tests
+              </text>
+
+              <rect x="28" y="200" width="284" height="36" rx="8" fill="#dcf1e6" />
+              <text x="170" y="223" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#14533b">
+                3. Test strength verification
+              </text>
+
+              <line x1="112" y1="250" x2="112" y2="274" stroke="#168459" stroke-width="1.5" marker-end="url(#tmm-arr-green)" />
+              <line x1="252" y1="250" x2="252" y2="274" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#tmm-arr-gray)" />
+
+              <rect x="12" y="280" width="184" height="58" rx="9" fill="#dcf1e6" />
+              <text x="104" y="305" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#14533b">
+                Structured Verdict
+              </text>
+              <text x="104" y="323" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#25674e">
+                returned to agent
+              </text>
+
+              <rect x="206" y="280" width="122" height="58" rx="9" fill="#ffffff" stroke="#e0e4e8" stroke-width="1" />
+              <text x="267" y="305" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#4f565e">
+                Raw Logs
+              </text>
+              <text x="267" y="323" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#77808a">
+                kept on disk
+              </text>
+            </svg>
+          </div>
+
+          <div id="diagram-baseline" class="tm-panel">
+            <svg
+              class="tm-diagram-desktop"
+              viewBox="0 0 820 318"
+              role="img"
+              aria-label="Baseline ad-hoc agent verification loop burning context on repeated commands, full test suites, and raw log dumps"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker id="tmb-arr-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#d2473c" />
+                </marker>
+                <marker id="tmb-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#2b7bc2" />
+                </marker>
+              </defs>
+
+              <rect x="24" y="24" width="772" height="214" rx="14" fill="none" stroke="#e4c6c3" stroke-width="1.2" stroke-dasharray="4 4" />
+              <text x="410" y="46" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" letter-spacing="0.04em" fill="#9c3d28">
+                VERIFICATION ORCHESTRATION STUCK INSIDE AGENT REASONING LOOP
+              </text>
+
+              <rect x="48" y="84" width="150" height="58" rx="10" fill="#dcebfa" />
+              <text x="123" y="109" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#154776">
+                LLM Reasoning
+              </text>
+              <text x="123" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#326391">
+                Decides what to run
+              </text>
+
+              <path d="M 198 113 L 234 113" fill="none" stroke="#2b7bc2" stroke-width="1.5" stroke-dasharray="2.5 3" marker-end="url(#tmb-arr-blue)" />
+
+              <rect x="240" y="84" width="150" height="58" rx="10" fill="#ffffff" stroke="#e0e4e8" stroke-width="1" />
+              <text x="315" y="109" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#252a30">
+                Ad-Hoc Commands
+              </text>
+              <text x="315" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#6b7280">
+                Inconsistent flags
+              </text>
+
+              <path d="M 390 113 L 426 113" fill="none" stroke="#d2473c" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#tmb-arr-coral)" />
+
+              <rect x="432" y="84" width="150" height="58" rx="10" fill="#fcebd5" />
+              <text x="507" y="109" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#774410">
+                Full Test Suites
+              </text>
+              <text x="507" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#8f5d2b">
+                Slow repeated re-runs
+              </text>
+
+              <path d="M 582 113 L 618 113" fill="none" stroke="#d2473c" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#tmb-arr-coral)" />
+
+              <rect x="624" y="84" width="148" height="58" rx="10" fill="#fce3e1" />
+              <text x="698" y="109" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#8e2a23">
+                Raw Log Dumps
+              </text>
+              <text x="698" y="127" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#a2433c">
+                Floods context window
+              </text>
+
+              <path d="M 698 142 L 698 184 Q 698 196 686 196 L 135 196 Q 123 196 123 184 L 123 148" fill="none" stroke="#d2473c" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tmb-arr-coral)" />
+              <rect x="278" y="186" width="264" height="20" rx="4" fill="#f6f7f8" />
+              <text x="410" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" fill="#b4392f">
+                Re-parse logs, burn tokens, repeat loop
+              </text>
+
+              <rect x="132" y="262" width="256" height="40" rx="9" fill="#fce3e1" />
+              <text x="260" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#8e2a23">
+                Risk: shallow checks &amp; false passes
+              </text>
+
+              <rect x="432" y="262" width="256" height="40" rx="9" fill="#fce3e1" />
+              <text x="560" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#8e2a23">
+                Risk: watered-down or deleted tests
+              </text>
+            </svg>
+
+            <svg
+              class="tm-diagram-mobile"
+              viewBox="0 0 340 356"
+              role="img"
+              aria-label="Baseline ad-hoc agent verification loop"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker id="tmbm-arr-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1.5 2 L 8.5 5 L 1.5 8 z" fill="#d2473c" />
+                </marker>
+              </defs>
+
+              <rect x="12" y="8" width="316" height="248" rx="12" fill="none" stroke="#e4c6c3" stroke-width="1.2" stroke-dasharray="4 4" />
+              <text x="170" y="27" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.04em" fill="#9c3d28">
+                REPEATED AGENT REASONING LOOP
+              </text>
+
+              <rect x="28" y="38" width="284" height="38" rx="8" fill="#dcebfa" />
+              <text x="170" y="62" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#154776">
+                1. LLM picks ad-hoc commands
+              </text>
+              <line x1="170" y1="76" x2="170" y2="92" stroke="#d2473c" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#tmbm-arr-coral)" />
+
+              <rect x="28" y="96" width="284" height="38" rx="8" fill="#fcebd5" />
+              <text x="170" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#774410">
+                2. Re-runs full test suites
+              </text>
+              <line x1="170" y1="134" x2="170" y2="150" stroke="#d2473c" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#tmbm-arr-coral)" />
+
+              <rect x="28" y="154" width="284" height="42" rx="8" fill="#fce3e1" />
+              <text x="170" y="179" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#8e2a23">
+                3. Burns context parsing raw logs
+              </text>
+
+              <text x="170" y="226" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#b4392f">
+                Loops back into LLM reasoning
+              </text>
+
+              <rect x="12" y="274" width="316" height="62" rx="9" fill="#fce3e1" />
+              <text x="170" y="300" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#8e2a23">
+                Shallow checks &amp; false passes
+              </text>
+              <text x="170" y="320" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#a2433c">
+                Higher token spend, risk of weakened tests
+              </text>
+            </svg>
+          </div>
+
+          <div class="tm-legend" aria-hidden="true">
+            <span class="tm-legend__item"><span class="tm-legend__line tm-legend__line--pass"></span>Deterministic gate path</span>
+            <span class="tm-legend__item"><span class="tm-legend__line tm-legend__line--flow"></span>Agent context / cache</span>
+            <span class="tm-legend__item"><span class="tm-legend__line tm-legend__line--warn"></span>High-token retry loop</span>
+            <span class="tm-legend__item"><span class="tm-legend__line tm-legend__line--disk"></span>Raw logs kept local</span>
+          </div>
+        </div>
+        <figcaption>
+          <strong>Figure 1:</strong> Toggle between the Invaris local pipeline and the baseline agent loop. Invaris moves verification orchestration outside the agent's reasoning loop so raw logs stay on disk and the agent receives one structured verdict.
+        </figcaption>
+      </figure>
+
+      <div class="tm-layout">
+        <aside class="tm-toc" aria-label="Table of contents">
+          <ul>
+            <li><a href="#introduction" aria-current="true">Introduction</a></li>
+            <li><a href="#motivation">Where the idea came from</a></li>
+            <li><a href="#objectives">Core objectives</a></li>
+            <li><a href="#pipeline">How the pipeline works</a></li>
+            <li><a href="#enforcement">Keeping agents on the pipeline</a></li>
+            <li><a href="#benchmarks">What the benchmarks showed</a></li>
+            <li><a href="#takeaways">Lessons and next steps</a></li>
+          </ul>
+        </aside>
+
+        <article class="tm-article">
+          <section id="introduction" class="tm-section">
+            <div class="tm-prose">
+              <p>
+                This project aims to improve the correctness to cost tradeoff of AI coding agents by replacing on the fly, token expensive agent verification loops with a deterministic, diff-scoped verification gateway.
+              </p>
+              <p>
+                Rather than letting an LLM repeatedly decide what commands to run, re-run full test suites, and burn context parsing raw log dumps all the while risking shallow checks and false passes, the focus for <a href="https://github.com/peterphitran/invaris" target="_blank" rel="noreferrer">Invaris</a> was to take verification orchestration out of the agent's reasoning loop and turn it into a fast, structured, local pipeline.
+              </p>
+            </div>
+          </section>
+
+          <section id="motivation" class="tm-section">
+            <div class="tm-prose">
+              <h2>Where the idea came from</h2>
+              <p>
+                This project originally stemmed from one of <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noreferrer">Lauren Tan's</a><a class="tm-ref" href="#sn-1" aria-label="Sidenote 1">1</a> talks on the importance of agent verification in building an efficient Michelin software kitchen. Within her talk, she quotes <a href="https://x.com/copyconstruct/status/2118529738532925725?a=Afu7Vs_3_UKMNqlImUQ&s=20" target="_blank" rel="noreferrer">Cindy Sridharan</a><a class="tm-ref" href="#sn-2" aria-label="Sidenote 2">2</a> on how she notices a similar pattern where a lot of her main token spend is used to verify patches. The talk made me think about my internship this summer, where one of the main focuses across the organization was shifting left, as agentic coding adoption was still ramping up and security and quality concerns were front and center.
+              </p>
+              <p>
+                Being able to provide an efficient agent feedback loop to catch difficult edge cases, and tools in order to be resourceful with time, context, and cost, were the main things I had in mind for this tool. Especially with the pattern Lauren speaks about in her talk, and others have seen, including myself, on how agents learn bad patterns embedded in repos in order to cheat and take the easy way out when working on a task.
+              </p>
+              <p>
+                At the end of the day, we want agents to be efficient and move at a rapid pace, but not at the expense of doing the wrong things, wasting resources, and driving up inference costs.
+              </p>
+            </div>
+
+            <aside class="tm-margin" aria-label="References">
+              <p id="sn-1" class="tm-sidenote">
+                <sup>1</sup>Lauren Tan on agent verification and building an efficient Michelin software kitchen (<a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noreferrer">YouTube</a>).
+              </p>
+              <p id="sn-2" class="tm-sidenote">
+                <sup>2</sup>Cindy Sridharan (<code>@copyconstruct</code>) on patch verification taking up a major share of token spend (<a href="https://x.com/copyconstruct/status/2118529738532925725?a=Afu7Vs_3_UKMNqlImUQ&s=20" target="_blank" rel="noreferrer">X</a>).
+              </p>
+            </aside>
+          </section>
+
+          <section id="objectives" class="tm-section">
+            <div class="tm-prose">
+              <h2>Core objectives</h2>
+              <p>Thus, within Invaris, there were 3 main objectives:</p>
+
+              <div class="tm-table-wrap">
+                <table class="tm-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">No.</th>
+                      <th scope="col">Objective</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="tm-table__idx">01</td>
+                      <td class="tm-table__body">
+                        Give the agent a straight answer on whether its change works or breaks something, instead of dumping walls of information.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="tm-table__idx">02</td>
+                      <td class="tm-table__body">
+                        Keep the agent honest and make sure it wouldn't delete or water down tests by cheating through verifying test strength.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="tm-table__idx">03</td>
+                      <td class="tm-table__body">
+                        Reduce time and resources, even with stricter checks, when compared to the baseline agent through local tool checks.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="pipeline" class="tm-section">
+            <div class="tm-prose">
+              <h2>How the pipeline works</h2>
+              <p>
+                Invaris runs locally with Python 3.11+, Git, and zero third-party runtime dependencies. Instead of asking an agent to chain linters, typecheckers, coverage tools, and test runners by hand, the agent calls one command on its diff. Raw tool stdout stays on disk under <code>.invaris/runs/</code>, and the agent gets a compact JSON verdict: <code>PASS</code>, <code>FAIL</code>, or <code>INCONCLUSIVE</code>.
+              </p>
+
+              <pre class="tm-code"><code>{`{
+  "run_id": "run_20261211_180000_a1b2",
+  "verdict": "PASS",
+  "stopped_at_gate": 2,
+  "gates": {
+    "gate0_static_integrity": "PASS (cached: 2, ran: 2, 0.14s)",
+    "gate1_behavior_coverage": "PASS (ran: 4/42 tests, diff_branch_cov: 95%, 0.48s)",
+    "gate2_diff_mutation": "PASS (killed: 6, survived: 0, timeout: 0, 1.82s)"
+  },
+  "findings": []
+}`}</code></pre>
+
+              <p>
+                Every check runs through an ordered funnel backed by a local SQLite evidence cache (<code>.invaris/evidence.db</code>). If a tool is missing, crashes, or times out, Invaris fails closed with <code>INCONCLUSIVE</code> and refuses to cache the result so a broken environment never turns into a false pass.
+              </p>
+
+              <ul>
+                <li>
+                  <strong>Gate 0 (static integrity and anti-tamper).</strong> Runs the repo's formatter, linter, and typechecker on changed files while subtracting pre-existing warnings from <code>HEAD</code> so older codebases do not block unrelated patches. It also blocks shortcuts that agents reach for when stuck: deleted tests, fewer or weaker assertions, new skip markers, new ignore comments (such as <code># type: ignore</code>, <code>@ts-ignore</code>, <code>eslint-disable</code>, or <code>#[allow]</code>), and edits to protected configuration files.
+                </li>
+                <li>
+                  <strong>Gate 1 (impacted tests and diff coverage).</strong> Selects only tests affected by the diff, enforces line or branch coverage on changed lines by risk tier, and separates new failures from pre-existing breakage on <code>HEAD</code>.<a class="tm-ref" href="#sn-3" aria-label="Sidenote 3">3</a> It also probes newly added tests against the untouched base commit to check that they actually fail without the fix instead of passing vacuously.
+                </li>
+                <li>
+                  <strong>Gate 2 (diff-scoped mutation testing).</strong> Injects small logic bugs into changed high-risk lines inside isolated temporary copies of the repo to check whether the test suite catches regressions.<a class="tm-ref" href="#sn-4" aria-label="Sidenote 4">4</a> Any surviving mutant stays pinned across retries until killed, and all survivors return together in one verdict so the agent can fix them in one batched edit.
+                </li>
+                <li>
+                  <strong>Gate 3 (opt-in blind spec check).</strong> Off by default. Sometimes an agent misunderstands a requirement, writes the wrong code, and then writes unit tests that check for that same wrong behavior. Gates 0 through 2 pass because the code and its tests agree. Gate 3 checks the patch against a separate requirement file (<code>.invaris/spec.toml</code>) loaded from the base commit so the agent cannot edit the spec to weaken it. It runs the code on those spec cases and shows the verifier only the requirement, inputs, and outputs, never the source code. External verifiers can run inside an OS sandbox, using <code>sandbox-exec</code> on macOS or <code>bwrap</code> on Linux. A basic leak check also stops the run if a 24-character snippet of the changed code shows up in the verifier's input. That check is a practical tripwire, not a formal isolation proof.
+                </li>
+              </ul>
+
+              <p>
+                Splitting verification into two phases turned out to be essential. While editing, the agent runs <code>invaris verify --phase iterate --json</code> for fast Gate 0 and Gate 1 feedback. Once the patch and tests look ready, it runs <code>invaris verify --phase final --json</code> to add Gate 2 mutation testing. In version 2.0, the same three-gate pipeline expanded beyond Python behind a shared language-adapter layer covering Python, TypeScript and JavaScript, and Rust in one verdict.
+              </p>
+            </div>
+
+            <aside class="tm-margin tm-margin--mid" aria-label="Pipeline engineering notes">
+              <p id="sn-3" class="tm-sidenote">
+                <sup>3</sup>Reading per-test coverage contexts straight from the <code>.coverage</code> SQLite database via Python's standard library cut export time on <code>attrs</code>'s 1,404-test suite from 55.4 s to 0.27 s (205x faster).
+              </p>
+              <p id="sn-4" class="tm-sidenote">
+                <sup>4</sup>Narrowing Gate 2 to exact per-line covering tests on Starlette's <code>formparsers.py</code> cut affected tests from 956 to 12 and dropped mutation runtime from 8.17 s to 0.80 s.
+              </p>
+            </aside>
+          </section>
+
+          <section id="enforcement" class="tm-section">
+            <div class="tm-prose">
+              <h2>Keeping agents on the pipeline</h2>
+              <p>
+                One of the clearest lessons from testing Invaris on real repos was that written instructions alone do not hold. Even when <code>AGENTS.md</code> and the task prompt told the agent to verify through Invaris, budget-tier models still bypassed the gateway to run raw <code>pytest</code>, <code>ruff</code>, and <code>mypy</code> on 27% to 55% of verification commands. In our 44-run Haiku study, agents ran at least one raw verification command on 82% to 91% of tasks.
+              </p>
+              <p>
+                Those bypasses did more than waste tokens by running the same checks twice. On a Black-formatted repository (<code>attrs</code>), an agent bypassed Invaris to run raw <code>ruff format</code> across seven files, introducing a 351-line formatting diff and lint conflicts that burned eight consecutive recovery turns and caused the single existing-suite regression across 134 benchmark runs.
+              </p>
+              <p>
+                Removing the agent's shell tool completely would break normal work like running <code>git status</code> or checking a quick script, and Git <code>pre-commit</code> hooks or CI checks only fire after the agent has already wasted turns and tokens. Version 2.1 instead enforces the inner loop with agent hooks while keeping <code>pre-commit</code> and GitHub Actions as the final backstop. Running <code>invaris sync --targets claude</code> wires up two automatic checks:<a class="tm-ref" href="#sn-5" aria-label="Sidenote 5">5</a>
+              </p>
+              <ul>
+                <li>
+                  <strong>Before a tool runs (<code>PreToolUse</code>).</strong> A fast (~30 ms) check intercepts commands before they execute, blocking edits to protected files and raw test, lint, or format calls across Python, TypeScript/JavaScript, and Rust so the agent stays on <code>invaris verify</code>.
+                </li>
+                <li>
+                  <strong>Before the agent finishes (<code>Stop</code>).</strong> When the agent tries to wrap up, <code>invaris status --require-final</code> checks that the current changes actually passed Gate 2 before letting it stop.
+                </li>
+              </ul>
+              <p>
+                For tools that support MCP (such as Claude Code, Cursor, Codex, and OpenCode), <code>invaris mcp</code> also exposes verification directly as a local tool.
+              </p>
+            </div>
+
+            <aside class="tm-margin tm-margin--enforce" aria-label="Hook ablation note">
+              <p id="sn-5" class="tm-sidenote">
+                <sup>5</sup>In a targeted <code>v2.1.0</code> ablation on <code>attrs</code> with <code>claude-haiku-5-5</code>, turning on the <code>PreToolUse</code> guard eliminated raw verification and format bypasses (0 bypasses), killed 25 of 25 Gate 2 mutants, and cut Gate 2 time by 33% (48.7 s to 32.9 s).
+              </p>
+            </aside>
+          </section>
+
+          <section id="benchmarks" class="tm-section">
+            <div class="tm-prose">
+              <h2>What the benchmarks showed</h2>
+              <p>
+                To test whether Invaris improves the correctness to cost tradeoff in practice, I ran paired evaluations comparing the same coding agent using raw shell tools (<code>pytest</code>, <code>ruff</code>, <code>mypy</code>) against Invaris on frozen open-source tasks graded by hidden upstream acceptance tests. The results were not a straight win at first, and the slowdowns shaped the design more than the early gains.
+              </p>
+
+              <div class="tm-table-wrap">
+                <table class="tm-table tm-table--clean">
+                  <thead>
+                    <tr>
+                      <th scope="col">What we measured</th>
+                      <th scope="col">Without Invaris</th>
+                      <th scope="col">With Invaris</th>
+                      <th scope="col">Tasks and model</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>API cost (single-file fixes)</td>
+                      <td>$0.755</td>
+                      <td class="tm-val">$0.621 (-17.6%)</td>
+                      <td class="tm-cond">9 tasks in <code>pluggy</code>, <code>packaging</code>, <code>click</code> (Sonnet, 9/9 pass)</td>
+                    </tr>
+                    <tr>
+                      <td>Median task time (single-file)</td>
+                      <td>33.7 s</td>
+                      <td class="tm-val">25.0 s (-25.9%)</td>
+                      <td class="tm-cond">Same 9 single-file tasks (4.9% gateway overhead)</td>
+                    </tr>
+                    <tr>
+                      <td>New <code># type: ignore</code> comments</td>
+                      <td>21 added</td>
+                      <td class="tm-val">0 added</td>
+                      <td class="tm-cond">11 multi-file tasks in <code>werkzeug</code>, <code>starlette</code>, <code>attrs</code> (Sonnet)</td>
+                    </tr>
+                    <tr>
+                      <td>Tool log tokens sent to agent</td>
+                      <td>133,986</td>
+                      <td class="tm-val">18,913 (7.08x less)</td>
+                      <td class="tm-cond">11 multi-file tasks (raw tool stdout vs. JSON verdicts)</td>
+                    </tr>
+                    <tr class="tm-table__group">
+                      <td colspan="4">Multi-file cost across model setups (11 tasks)</td>
+                    </tr>
+                    <tr>
+                      <td>API cost (multi-file, frontier)</td>
+                      <td>$1.595</td>
+                      <td class="tm-val">$1.909 (+$0.03/task)</td>
+                      <td class="tm-cond">11 multi-file tasks (Sonnet, 11/11 pass, full Gate 2)</td>
+                    </tr>
+                    <tr>
+                      <td>API cost (multi-file, budget)</td>
+                      <td>$0.179</td>
+                      <td class="tm-val">$0.244</td>
+                      <td class="tm-cond">11 multi-file tasks (Haiku, 9/11 pass, 200 mutants killed)</td>
+                    </tr>
+                    <tr>
+                      <td>Opus advisor calls and cost</td>
+                      <td>13 ($2.881)</td>
+                      <td class="tm-val">6 ($1.456, -49.5%)</td>
+                      <td class="tm-cond">11 multi-file tasks (Haiku with Opus advisor)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <figure class="tm-inline-figure">
+                <div class="tm-hero-plate">
+                  <div class="tm-toggle-wrap">
+                    <div class="tm-toggle" role="group" aria-label="Benchmark chart view">
+                      <button type="button" class="tm-toggle__btn" data-chart="opt" aria-pressed="true">
+                        Multi-file Gate 2 optimization
+                      </button>
+                      <button type="button" class="tm-toggle__btn" data-chart="cost" aria-pressed="false">
+                        Model &amp; advisor cost (11 tasks)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="chart-opt" class="tm-panel is-active">
+                    <svg
+                      class="tm-chart-svg"
+                      viewBox="0 0 600 248"
+                      role="img"
+                      aria-label="Horizontal bar chart of Gate 2 mutation time across Invaris v1.1.0, v1.1.1, and v1.2.0 on 11 multi-file tasks"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" fill="#5c646d">
+                        Invaris version
+                      </text>
+
+                      <line x1="186" y1="22" x2="186" y2="188" stroke="#cfd5dc" stroke-width="1" />
+                      <line x1="298" y1="22" x2="298" y2="188" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+                      <line x1="410" y1="22" x2="410" y2="188" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+                      <line x1="522" y1="22" x2="522" y2="188" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+
+                      <text x="176" y="48" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="500" fill="#252a30">
+                        v1.1.0 eager, uncached
+                      </text>
+                      <text x="176" y="64" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#6b7280">
+                        27 runs (16 retries)
+                      </text>
+                      <rect x="186" y="34" width="316.7" height="32" rx="6" fill="#f9d2cf" />
+                      <text x="510" y="54" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#8e2a23">
+                        424.1 s
+                      </text>
+
+                      <text x="176" y="104" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="500" fill="#252a30">
+                        v1.1.1 + mutant cache
+                      </text>
+                      <text x="176" y="120" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#6b7280">
+                        27 runs (16 retries)
+                      </text>
+                      <rect x="186" y="90" width="241.3" height="32" rx="6" fill="#fae0be" />
+                      <text x="435" y="110" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#774410">
+                        323.2 s (-23.8%)
+                      </text>
+
+                      <text x="176" y="160" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#14533b">
+                        v1.2.0 two-phase
+                      </text>
+                      <text x="176" y="176" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#3a6b56">
+                        16 runs (5 retries)
+                      </text>
+                      <rect x="186" y="146" width="132.3" height="32" rx="6" fill="#bce6cf" />
+                      <text x="326" y="166" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#14533b">
+                        177.2 s (-58.2%)
+                      </text>
+
+                      <line x1="186" y1="188" x2="522" y2="188" stroke="#cfd5dc" stroke-width="1" />
+                      <text x="186" y="206" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">0</text>
+                      <text x="298" y="206" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">150</text>
+                      <text x="410" y="206" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">300</text>
+                      <text x="522" y="206" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">450</text>
+                      <text x="354" y="232" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#4f565e">
+                        Total Gate 2 mutation testing time across 11 multi-file tasks (seconds)
+                      </text>
+                    </svg>
+                  </div>
+
+                  <div id="chart-cost" class="tm-panel">
+                    <svg
+                      class="tm-chart-svg"
+                      viewBox="0 0 600 302"
+                      role="img"
+                      aria-label="Horizontal bar chart comparing total 11-task API equivalent cost in USD across Haiku, Sonnet, Invaris, and Opus advisor configurations"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <text x="14" y="128" text-anchor="middle" transform="rotate(-90 14 128)" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" fill="#5c646d">
+                        Agent setup
+                      </text>
+
+                      <line x1="186" y1="18" x2="186" y2="242" stroke="#cfd5dc" stroke-width="1" />
+                      <line x1="288" y1="18" x2="288" y2="242" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+                      <line x1="390" y1="18" x2="390" y2="242" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+                      <line x1="492" y1="18" x2="492" y2="242" stroke="#e6eaee" stroke-width="1" stroke-dasharray="3 3" />
+
+                      <text x="176" y="42" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#252a30">Haiku baseline</text>
+                      <rect x="186" y="25" width="18.3" height="24" rx="5" fill="#d7dde3" />
+                      <text x="211" y="41" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#4f565e">$0.179 (9/11 pass)</text>
+
+                      <text x="176" y="78" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#14533b">Haiku + Invaris</text>
+                      <rect x="186" y="61" width="24.9" height="24" rx="5" fill="#bce6cf" />
+                      <text x="218" y="77" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#14533b">$0.244 (9/11, 200 mutants killed)</text>
+
+                      <text x="176" y="114" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#154776">Haiku + Invaris + Opus</text>
+                      <rect x="186" y="97" width="148.5" height="24" rx="5" fill="#cde4f8" />
+                      <text x="342" y="113" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="500" fill="#154776">$1.456 (-49.5% vs. Opus arm)</text>
+
+                      <text x="176" y="150" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#252a30">Sonnet baseline</text>
+                      <rect x="186" y="133" width="162.7" height="24" rx="5" fill="#d7dde3" />
+                      <text x="356" y="149" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#4f565e">$1.595 (11/11, 21 new ignores)</text>
+
+                      <text x="176" y="186" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#252a30">Sonnet + Invaris</text>
+                      <rect x="186" y="169" width="194.7" height="24" rx="5" fill="#fae0be" />
+                      <text x="388" y="185" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#774410">$1.909 (11/11, 0 new ignores)</text>
+
+                      <text x="176" y="222" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#8e2a23">Haiku + Opus advisor</text>
+                      <rect x="186" y="205" width="293.9" height="24" rx="5" fill="#f9d2cf" />
+                      <text x="487" y="221" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#8e2a23">$2.881 (10/11)</text>
+
+                      <line x1="186" y1="242" x2="492" y2="242" stroke="#cfd5dc" stroke-width="1" />
+                      <text x="186" y="260" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">$0.00</text>
+                      <text x="288" y="260" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">$1.00</text>
+                      <text x="390" y="260" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">$2.00</text>
+                      <text x="492" y="260" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">$3.00</text>
+                      <text x="339" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#4f565e">
+                        Total API equivalent cost across 11 multi-file OSS tasks (USD)
+                      </text>
+                    </svg>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Figure 2:</strong> Toggle between the multi-file Gate 2 optimization progression (<code>v1.1.0</code> through <code>v1.2.0</code> on <code>claude-sonnet-5-5</code>) and the 11-task cost comparison across Haiku, Sonnet, Invaris, and Opus advisor pairings.
+                </figcaption>
+              </figure>
+
+              <ul class="tm-findings" aria-label="Three main benchmark findings">
+                <li>
+                  <div class="tm-findings__body">
+                    <strong>Single-file wins broke on multi-file diffs until two-phase verification.</strong> On small fixes, Invaris saved cost and time immediately while catching two boundary gaps in <code>click</code>. On larger multi-file patches, running uncached mutation testing on every intermediate edit slowed runs down. Adding per-mutant caching and splitting <code>iterate</code> from <code>final</code> cut Gate 2 retries by more than two-thirds.
+                  </div>
+                </li>
+                <li>
+                  <div class="tm-findings__body">
+                    <strong>The cost tradeoff depends on the model tier.</strong> On <code>Sonnet</code>, which already passes all 11 tasks on its own, full mutation testing adds about $0.03 and 24 s per task in exchange for stronger tests and zero new ignore comments. Dropping down to <code>Haiku + Invaris</code> cuts total cost 6.5x ($0.244 vs. $1.595) while still killing 200 mutants, but you trade away 2 passes (9/11 vs. 11/11). Pairing Invaris with an Opus advisor cut advisor calls by 53.8% and total cost by 49.5% ($1.456 vs. $2.881), though the raw advisor arm won one extra task by spending $0.63 on Opus calls for that task alone.<a class="tm-ref" href="#sn-6" aria-label="Sidenote 6">6</a>
+                  </div>
+                </li>
+                <li>
+                  <div class="tm-findings__body">
+                    <strong>Local diff checks cannot catch a shared spec misunderstanding.</strong> Mutation testing proves that code and unit tests agree with each other, not that both match an unstated rule. On the one recurring behavioral miss (Starlette port parsing), only an external blind spec check (Gate 3) caught the bug.
+                  </div>
+                </li>
+              </ul>
+
+              <details class="tm-fold">
+                <summary><span class="tm-fold__tri" aria-hidden="true">&#9656;</span> Read more: Concrete catches and failure forensics</summary>
+                <div class="tm-fold__body">
+                  <p>
+                    <strong>Two real boundary catches in <code>click</code>.</strong> In the single-file suite, Gate 2 mutated <code>if self.show_envvar:</code> to <code>if True:</code> (exposing an untested default <code>show_envvar=False</code> path that leaked envvar text into help output) and mutated <code>if not words:</code> to <code>if False:</code> (exposing an untested <code>_make_default_short_help("", max_length=-1)</code> edge case that returned <code>"..."</code> instead of <code>""</code>). Both baseline patches missed those checks.
+                  </p>
+                  <p>
+                    <strong>An equivalent-mutant loop in budget-model runs.</strong> Across 66 paired multi-file runs on <code>fern-0.1</code>, <code>glm-5.3-flash</code>, and <code>deepseek-v4.1-flash</code>, a single unkillable complementary <code>elif</code> mutant in <code>attrs</code> cost <code>fern-0.1</code> 86 turns and 25% of its 11-task spend. Sound AST pruning of tautological complementary <code>elif</code> guards in <code>v1.5.0</code> eliminated that loop.
+                  </p>
+                  <p>
+                    <strong>The two recurring misses and one turn-cap regression.</strong> On <code>m5_attrs_01</code>, budget runs implemented the right behavior and failed a case-sensitive hidden regex on a lowercase letter (<code>"generator"</code> instead of <code>"Generator"</code>). On <code>m5_starlette_02</code>, models reused one strict port check across middleware that needed to allow out-of-range ports (<code>:65536</code>, <code>:100000</code>) and wrote unit tests asserting their own stricter rule; an offline Gate 3 spec check caught all four violations at zero extra model spend. In the combined <code>Haiku + Invaris + Opus</code> arm, 9 of 11 passed hidden tests and 8 of 11 passed the full suite after <code>m5_attrs_03</code> hit the 30-turn cap mid-recovery from raw <code>ruff format</code> churn before hooks existed.
+                  </p>
+                </div>
+              </details>
+            </div>
+
+            <aside class="tm-margin tm-margin--bench" aria-label="Benchmark notes">
+              <p id="sn-6" class="tm-sidenote">
+                <sup>6</sup>Every one of the 19 Opus advisor calls across the Haiku study recorded 0 cache-read tokens, paying full uncached input pricing on the entire conversation prefix (85% to 93% of total arm spend).
+              </p>
+            </aside>
+          </section>
+
+          <section id="takeaways" class="tm-section">
+            <div class="tm-prose">
+              <h2>Lessons and next steps</h2>
+              <ul>
+                <li>
+                  <strong>Separate fast iteration from mutation testing.</strong> Running Gate 2 on every intermediate edit slows down multi-file tasks without adding signal. Running Gate 0 and Gate 1 via <code>--phase iterate</code> while editing and reserving Gate 2 for <code>--phase final</code> before finishing keeps the feedback loop fast while preserving test-strength checks.
+                </li>
+                <li>
+                  <strong>Enforce the pipeline at the tool boundary.</strong> Prompts and <code>AGENTS.md</code> rules drift during long sessions. A ~30 ms <code>PreToolUse</code> hook stops raw test and formatter bypasses before they waste tokens or reformat unrelated code.
+                </li>
+                <li>
+                  <strong>Know what unit-level checks cannot prove.</strong> Static checks, diff coverage, and mutation testing keep an agent honest against its own tests, not against an unstated requirement. When code and tests share the same misunderstanding, a blind external spec (Gate 3) is the right tool.
+                </li>
+              </ul>
+
+              <p>
+                Next, I am expanding evaluations beyond Python onto multi-language SWE-bench Pro slices covering Python, JavaScript, and TypeScript, while continuing to dogfood Invaris daily across active repositories and refining how Gate 2 reports redundant branches.
+              </p>
+
+              <div class="tm-back">
+                <a href="/about/#projects">&larr; Back to Projects</a>
+              </div>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <script>
+      const wireToggleGroup = (
+        attr: "diagram" | "chart",
+        panels: Record<string, HTMLElement | null>
+      ) => {
+        const btns = Array.from(
+          document.querySelectorAll<HTMLButtonElement>(`[data-${attr}]`)
+        );
+        for (const btn of btns) {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset[attr];
+            if (!target) return;
+            for (const b of btns) {
+              b.setAttribute("aria-pressed", String(b.dataset[attr] === target));
+            }
+            for (const [key, panel] of Object.entries(panels)) {
+              panel?.classList.toggle("is-active", key === target);
+            }
+          });
+        }
+      };
+
+      wireToggleGroup("diagram", {
+        invaris: document.getElementById("diagram-invaris"),
+        baseline: document.getElementById("diagram-baseline"),
+      });
+
+      wireToggleGroup("chart", {
+        opt: document.getElementById("chart-opt"),
+        cost: document.getElementById("chart-cost"),
+      });
+
+      const tocLinks = Array.from(document.querySelectorAll(".tm-toc a"));
+      const sections = tocLinks
+        .map((link) => {
+          const id = link.getAttribute("href")?.slice(1);
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setActive = (id: string) => {
+        for (const link of tocLinks) {
+          if (link.getAttribute("href") === `#${id}`) {
+            link.setAttribute("aria-current", "true");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        }
+      };
+
+      if (sections.length > 0 && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible[0]?.target.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+      }
+    </script>
+  </body>
+</html>
