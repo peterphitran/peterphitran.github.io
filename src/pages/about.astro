@@ -62,8 +62,8 @@ const fmtShort = (d: string) =>
                 {project.href ? (
                   <a
                     href={project.href}
-                    target={project.href.startsWith("http") ? "_blank" : undefined}
-                    rel={project.href.startsWith("http") ? "noreferrer" : undefined}
+                    target={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "_blank" : undefined}
+                    rel={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "noreferrer" : undefined}
                   >
                     {project.name}
                   </a>

@@ -68,7 +68,7 @@ export const projects: ProjectItem[] = [
     detail:
       "Personal command-line security testing lab for profiling LLM endpoints, running evaluation suites, comparing findings, and storing results in local SQLite.",
     stack: "Python, Pydantic, httpx, SQLite",
-    href: "https://github.com/peterphitran/Asclepius",
+    href: "/pdf/asclepius-design-report.pdf",
     featured: true,
   },
   {
