@@ -24,6 +24,7 @@ export const projects: ProjectItem[] = [
     stack: "Python, PyTorch, PyG, SciPy",
     href: "/blog/platonic-graph-jepa/",
     featured: true,
+    hidden: true,
   },
   {
     name: "Aegis",

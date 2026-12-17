@@ -6,9 +6,9 @@ import { featuredProjects } from "../data/projects";
 import matterhornSketch from "../assets/matterhorn-sketch.png";
 import "../styles/pages/about.css";
 
-const writings = (await getCollection("blog")).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
+const writings = (await getCollection("blog"))
+  .filter((post) => !post.data.hidden)
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 
 const fmtShort = (d: string) =>
   new Date(d).toLocaleDateString("en-US", {
