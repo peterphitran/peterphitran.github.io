@@ -5,7 +5,9 @@ import "../../styles/pages/blog/post.css";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog")).filter(
-    (post) => post.slug !== "physical-trust-boundary"
+    (post) =>
+      post.slug !== "physical-trust-boundary" &&
+      post.slug !== "platonic-graph-jepa"
   );
   return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }

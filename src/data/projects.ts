@@ -16,6 +16,16 @@ export interface WebsiteItem {
 
 export const projects: ProjectItem[] = [
   {
+    name: "Platonic Graph JEPA",
+    summary:
+      "Cold-start inductive link prediction by aligning a topology-only good-view JEPA and frozen text encoders through one semi-orthogonal projection.",
+    detail:
+      "Decoupled graph alignment framework that trains a pure-topology good-view Structural JEPA without negative edge sampling and aligns it to frozen text encoders via one closed-form semi-orthogonal projection Q, with signed predictors for heterophilic graphs.",
+    stack: "Python, PyTorch, PyG, SciPy",
+    href: "/blog/platonic-graph-jepa/",
+    featured: true,
+  },
+  {
     name: "Aegis",
     summary:
       "RL post-trained Ministral-3-8B defending robots against physical prompt injections, visual hazards, and tampered camera streams.",

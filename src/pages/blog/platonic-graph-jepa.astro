@@ -1,0 +1,1182 @@
+---
+import { ClientRouter } from "astro:transitions";
+import wikicsData from "../../data/wikics-alignment.json";
+import so128Data from "../../data/wikics-so128.json";
+import "../../styles/pages/blog/platonic-graph-jepa.css";
+
+const title = "Aligning Graph Topology and Text Through One Orthogonal Rotation";
+const description =
+  "Graph neural networks break down when a new node arrives with zero edges. One encoder trained on graph links alone and a frozen text encoder line up through a single semi-orthogonal projection.";
+const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin).toString();
+const wikicsJson = JSON.stringify(wikicsData);
+const so128Json = JSON.stringify(so128Data);
+---
+
+<!doctype html>
+<html lang="en" class="pgj-page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfaf6" />
+    <title>{title} · Peter Tran</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} · Peter Tran`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+
+  <body class="pgj-body">
+    <div class="pgj-top-fade" aria-hidden="true"></div>
+
+    <nav class="pgj-toc" id="pgj-toc" aria-label="Table of contents">
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#good-views">Platonic alignment through good views</a></li>
+        <li><a href="#alignment-law">An empirical law for cold-start accuracy</a></li>
+        <li><a href="#heterophily">Moving beyond homophily</a></li>
+        <li><a href="#anchors">Anchors and cross-graph transfer</a></li>
+        <li><a href="#stress-tests">Follow-up stress tests</a></li>
+        <li><a href="#limits">Where alignment breaks down</a></li>
+        <li><a href="#looking-forward">Looking forward</a></li>
+      </ul>
+    </nav>
+
+    <section class="pgj-hero" id="top">
+      <a class="pgj-back pgj-hero__back" href="/about#writings">back</a>
+
+      <div class="pgj-hero__grid">
+        <div>
+          <h1>
+            Aligning Graph Topology and Text Through One <span class="pgj-hl">Orthogonal</span> Rotation
+          </h1>
+          <p class="pgj-dek">
+            Graph neural networks break down when a new node arrives with zero edges. If you train
+            one encoder on graph links alone and keep a pretrained text encoder frozen, their
+            embeddings line up through a single semi-orthogonal projection.
+          </p>
+          <p class="pgj-date">December 15, 2026</p>
+
+          <p class="pgj-hero-note" id="pgj-hero-note">
+            Real WikiCS data on the right (frozen SBERT text encoder, 128D structural space). Switch
+            between the 50 by 50 similarity matrix and the 2D cluster view. Rows and columns hold
+            the same 50 Wikipedia articles grouped into 5 topics, so orange blocks along the diagonal
+            mean each topic's text lines up with its own graph community.
+          </p>
+        </div>
+
+        <div class="pgj-viz">
+          <div class="pgj-view-switch">
+            <div class="pgj-view-tabs" role="tablist" aria-label="Hero visualization view">
+              <button
+                type="button"
+                class="pgj-view-tab is-on"
+                role="tab"
+                aria-selected="true"
+                data-pgj-view="matrix"
+              >
+                Similarity Matrix
+              </button>
+              <button
+                type="button"
+                class="pgj-view-tab"
+                role="tab"
+                aria-selected="false"
+                data-pgj-view="graph"
+              >
+                2D Cluster View
+              </button>
+            </div>
+          </div>
+
+          <div class="pgj-view-pane is-on" id="pgj-pane-matrix">
+            <div class="pgj-mat-grid">
+              <div class="pgj-mat-wrap">
+                <div class="pgj-mat-colaxis">
+                  <div class="pgj-mat-axis-title">
+                    Columns: Rotated text <span class="pgj-m">Q(t) T</span> (50 articles, 10 per topic)
+                  </div>
+                  <div class="pgj-mat-ticks-x">
+                    <span>Sec</span>
+                    <span>OS</span>
+                    <span>Arch</span>
+                    <span>Lang</span>
+                    <span>Dist</span>
+                  </div>
+                </div>
+
+                <div class="pgj-mat-rowwrap">
+                  <div class="pgj-mat-ticks-y" title="Rows: Pure Graph Topology (50 articles, 10 per topic)">
+                    <span>Sec</span>
+                    <span>OS</span>
+                    <span>Arch</span>
+                    <span>Lang</span>
+                    <span>Dist</span>
+                  </div>
+                  <canvas
+                    class="pgj-mat-canvas"
+                    id="pgj-mat-canvas"
+                    width="280"
+                    height="280"
+                    aria-label="Exact 50 by 50 128D cosine similarity matrix between topology rows and rotated text columns"
+                  ></canvas>
+                </div>
+
+                <div class="pgj-mat-tip" id="pgj-mat-tip"></div>
+
+                <div class="pgj-mat-scale">
+                  <span>Rows: Graph topology <span class="pgj-m">S</span> &middot; Diagonal = same topic</span>
+                  <div class="pgj-mat-scale__row">
+                    <span>&minus;0.2 unrelated</span>
+                    <span class="pgj-mat-bar"></span>
+                    <span>+0.6 match</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pgj-ret">
+                <div class="pgj-ret__label">Top-5 predicted links (held-out zero-edge article)</div>
+                <div class="pgj-ret__tabs" id="pgj-ret-tabs"></div>
+                <div class="pgj-ret__meta">
+                  <strong id="pgj-ret-qtitle"></strong>
+                  <span class="pgj-ret__hits" id="pgj-ret-hits"></span>
+                </div>
+                <ul class="pgj-ret__list" id="pgj-ret-list"></ul>
+              </div>
+            </div>
+
+            <div class="pgj-geo-bar">
+              <div class="pgj-geo-ctrl">
+                <button type="button" class="pgj-viz__btn is-on" id="pgj-g-before">
+                  Before <span class="pgj-m">Q</span> (Misaligned)
+                </button>
+                <input
+                  id="pgj-g-slider"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="0"
+                  aria-label="Apply orthogonal rotation Q from misaligned to aligned"
+                />
+                <button type="button" class="pgj-viz__btn" id="pgj-g-after">
+                  After <span class="pgj-m">Q</span> (Aligned)
+                </button>
+              </div>
+              <div class="pgj-viz__meta">
+                <span>Alignment: <strong id="pgj-st-t">0%</strong></span>
+                <span>Test MRR (SBERT): <strong id="pgj-st-mrr">0.047</strong></span>
+                <span>Same-topic cos: <strong id="pgj-st-diag">0.033</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pgj-view-pane" id="pgj-pane-graph">
+            <svg
+              id="pgj-wiki-svg"
+              viewBox="0 0 660 450"
+              aria-label="2D projection of real WikiCS alignment before and after orthogonal rotation Q"
+            ></svg>
+
+            <div class="pgj-viz__controls">
+              <button type="button" class="pgj-viz__btn is-on" id="pgj-btn-before">
+                Before <span class="pgj-m">Q</span> (Misaligned)
+              </button>
+              <input
+                id="pgj-q-slider"
+                type="range"
+                min="0"
+                max="115"
+                value="0"
+                aria-label="Apply orthogonal rotation Q from before to after"
+              />
+              <button type="button" class="pgj-viz__btn" id="pgj-btn-after">
+                After <span class="pgj-m">Q</span> (Aligned)
+              </button>
+            </div>
+
+            <div class="pgj-viz__meta">
+              <span>Rotation offset: <strong id="pgj-m-deg">115&deg;</strong></span>
+              <span>Mean pair error: <strong id="pgj-m-err">0.88</strong></span>
+              <span>
+                <span class="pgj-m">v<sup>*</sup></span> true links in top-8:
+                <strong id="pgj-m-hits">0 / 8</strong>
+              </span>
+            </div>
+
+            <div class="pgj-viz__legend">
+              <span class="pgj-viz__item">
+                <span class="pgj-dot" style="background:#1d272a"></span>
+                <span>Topology (<span class="pgj-m">s<sub>u</sub></span>)</span>
+              </span>
+              <span class="pgj-viz__item">
+                <span class="pgj-ring"></span>
+                <span>Text (<span class="pgj-m">Q t<sub>u</sub></span>)</span>
+              </span>
+              <span class="pgj-viz__item">
+                <span class="pgj-dot" style="background:#d96b27"></span>
+                <span>Zero-edge article <span class="pgj-m">v<sup>*</sup></span></span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pgj-strip">
+        <a class="pgj-card" href="#good-views">
+          <div class="pgj-card__thumb">
+            <img
+              src="/images/platonic-graph-jepa/fig2-theory-verification.webp"
+              alt="Theorem verification plots"
+              loading="eager"
+            />
+          </div>
+          <div class="pgj-card__title">
+            <span class="pgj-card__num">1</span> Good views &amp; theory
+          </div>
+          <p class="pgj-card__sub">0/285 violations and nuisance phase transition</p>
+        </a>
+
+        <a class="pgj-card" href="#alignment-law">
+          <div class="pgj-card__thumb">
+            <img
+              src="/images/platonic-graph-jepa/fig1-alignment-law.webp"
+              alt="Alignment law scatter plot"
+              loading="eager"
+            />
+          </div>
+          <div class="pgj-card__title">
+            <span class="pgj-card__num">2</span> Alignment law
+          </div>
+          <p class="pgj-card__sub">
+            Mutual-10NN predicts cold-start MRR (<span class="pgj-m">r</span> = 0.926)
+          </p>
+        </a>
+
+        <a class="pgj-card" href="#heterophily">
+          <div class="pgj-card__thumb">
+            <img
+              src="/images/platonic-graph-jepa/fig4-main-comparison.webp"
+              alt="Main benchmark comparison"
+              loading="eager"
+            />
+          </div>
+          <div class="pgj-card__title">
+            <span class="pgj-card__num">3</span> Benchmarks &amp; heterophily
+          </div>
+          <p class="pgj-card__sub">
+            19/20 wins plus signed predictor <span class="pgj-m">P<sub>S</sub></span>
+          </p>
+        </a>
+
+        <a class="pgj-card" href="#anchors">
+          <div class="pgj-card__thumb">
+            <img
+              src="/images/platonic-graph-jepa/fig3-anchor-scaling.webp"
+              alt="Few-shot anchor scaling curves"
+              loading="eager"
+            />
+          </div>
+          <div class="pgj-card__title">
+            <span class="pgj-card__num">4</span> Few-shot &amp; transfer
+          </div>
+          <p class="pgj-card__sub">3.1% anchors beat text cosine; up to 98.7% transfer</p>
+        </a>
+      </div>
+    </section>
+
+    <main class="pgj-article">
+      <section id="introduction">
+        <p>
+          This project looks at the cold-start problem in graph link prediction: how do you predict
+          connections for a brand-new node that enters a network with text or attributes, yet has
+          <strong>zero observed edges</strong>? Think of a new paper uploaded to arXiv or a new
+          article published on Wikipedia. At the moment it arrives, you can read what it says, yet
+          it has no citations, no hyperlinks, and no neighbors yet.
+        </p>
+        <p>
+          Rather than forcing a single graph neural network to process edges and text together, the
+          focus here was to separate the two completely. Standard message-passing models like
+          GraphSAGE rely on averaging neighbor features, and pairwise link predictors like SEAL,
+          BUDDY, and LPFormer depend on shared neighbors and local paths. When a query node has
+          degree zero, those neighborhood signals vanish. Under a strict zero-edge holdout on
+          WikiCS, a 2-layer GraphSAGE drops to <strong>0.110 Mean Reciprocal Rank</strong>, less
+          than half of raw cosine similarity on frozen SBERT text embeddings (0.233). At the same
+          time, raw text similarity throws away the link structure already sitting in the observed
+          graph.
+        </p>
+        <p>
+          This project originally stemmed from Balestriero and LeCun's proof of the Platonic
+          Representation Hypothesis for Joint-Embedding Predictive Architectures (arXiv:2610.39302),
+          which showed that two JEPAs trained separately on different modalities converge to the
+          same representation up to one orthogonal map. An attributed graph is already two separate
+          modalities observing one relational world: pure link topology on one side and node text on
+          the other. I kept the text encoder frozen, trained a topology-only Structural JEPA on
+          observed edges with zero negative edge sampling, and aligned the two spaces with one
+          closed-form semi-orthogonal projection
+          <span class="pgj-m">Q &isin; &Ropf;<sup>k &times; d<sub>T</sub></sup></span> having
+          orthonormal rows (<span class="pgj-m">Q Q<sup>&top;</sup> = I<sub>k</sub></span>, which
+          reduces to a square orthogonal rotation when
+          <span class="pgj-m">k = d<sub>T</sub></span>).
+        </p>
+        <p>Within this project, there were four main goals and findings:</p>
+        <ul>
+          <li>
+            Test whether pairing distinct linked nodes via random walks ("good views") outperforms
+            standard same-node graph corruption ("bad views"). Holding the regularization loss
+            fixed, good views raised cold-start Mean Reciprocal Rank by
+            <strong>2.3x to 12.6x</strong> across all five text-attributed graphs.
+          </li>
+          <li>
+            Check whether unsupervised geometric alignment predicts cold-start link accuracy before
+            touching test links. Across 60 configurations, Mutual-10NN overlap between pure topology
+            and frozen text tracked pure zero-edge Mean Reciprocal Rank with
+            <strong>Pearson <span class="pgj-m">r</span> = 0.926</strong> overall (Spearman
+            <span class="pgj-m">&rho;</span> = 0.846) and <strong>0.942 to 0.991</strong> within
+            each individual graph.
+          </li>
+          <li>
+            Evaluate cold-start ranking accuracy against raw text cosine and supervised baselines.
+            Pairing <span class="pgj-m">Q</span> with Bayesian degree-adaptive score fusion beat
+            both raw text cosine and a supervised link MLP on <strong>19 of 20</strong> dataset and
+            encoder pairs.
+          </li>
+          <li>
+            Extend the framework beyond homophilic graphs by adding a learned linear predictor
+            <span class="pgj-m">P<sub>S</sub></span> so it can also handle heterophilic networks
+            where connected nodes play different roles.
+          </li>
+        </ul>
+      </section>
+
+      <section id="good-views">
+        <h2>Platonic alignment through good views</h2>
+        <p>
+          Most self-supervised graph methods (BGRL, GraphMAE, MaskGAE) construct positive training
+          pairs by taking one node, randomly dropping edges and masking features twice, and pulling
+          those two corrupted copies together. Because both copies still belong to the same node,
+          they share its local degree quirks and feature noise. Under Theorem 2b, whenever that
+          local noise persists more strongly than the <span class="pgj-m">k</span>-th community
+          eigenvalue of the graph, the encoder allocates its dimensions to local noise instead of
+          link structure.
+        </p>
+        <p>
+          Pairing two <em>distinct</em> linked nodes avoids that trap because independent local node
+          noise cancels out. For the pipeline itself, I split the implementation into three clean
+          steps:
+        </p>
+        <ol>
+          <li>
+            For graph structure, I implemented both an exact analytical solution (Spectral-PPR,
+            using a degree-regularized normalized adjacency matrix and Personalized PageRank) and a
+            neural encoder (SIGReg-JEPA) trained on distinct random-walk pairs with Epps-Pulley
+            Gaussian regularization and zero negative edges.
+          </li>
+          <li>
+            For cross-modal alignment, I fit a single semi-orthogonal Procrustes map
+            <span class="pgj-m">Q = U V<sup>&top;</sup></span>
+            (<span class="pgj-m">Q Q<sup>&top;</sup> = I<sub>k</sub></span>) from the thin SVD of
+            the observed cross-covariance <span class="pgj-m">S<sup>&top;</sup> T</span>. Computing
+            <span class="pgj-m">Q</span> takes milliseconds on CPU with zero backpropagation.
+          </li>
+          <li>
+            For cold-start scoring, each unseen zero-edge node is projected via
+            <span class="pgj-m">Q t<sub>v</sub></span>. On sparse graphs where many observed nodes
+            have degree 0 or 1, I model the structural score as a noisy Gaussian observation whose
+            precision scales with observed node degree <span class="pgj-m">d<sub>u</sub></span> and
+            treat the full-dimensional text cosine score as a prior with precision
+            <span class="pgj-m">&tau;<sub>0</sub></span>. The resulting Bayesian posterior mean
+            weights the standardized structural score by
+            <span class="pgj-m">w<sub>u</sub> = d<sub>u</sub> / (d<sub>u</sub> + &tau;<sub>0</sub>)</span>
+            and the standardized text score by <span class="pgj-m">1 &minus; w<sub>u</sub></span>,
+            with all calibration statistics estimated strictly on random observed pairs. In the
+            tables below, I label this fusion <strong>SIGReg Bayes</strong> and
+            <strong>Spectral Bayes</strong>.
+          </li>
+        </ol>
+
+        <figure class="pgj-fig">
+          <img
+            src="/images/platonic-graph-jepa/fig2-theory-verification.webp"
+            alt="Empirical verification of Theorems 1, 2a, 2b, and 3"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Figure 1:</strong> Numerical check of Theorems 1 to 3. (a) Theorem 1 alignment
+            bound holds with 0 violations across 285 synthetic random graphs. (b) Under Theorem 2b,
+            bad-view alignment drops sharply once local noise crosses the
+            <span class="pgj-m">k</span>-th community eigenvalue, while good views stay at 1.0. (c)
+            On a 4-block cyclic heterophilic graph, an identity predictor collapses to chance
+            (0.50 AUC), while signed spectral and neural bilevel SIGReg +
+            <span class="pgj-m">P<sup>*</sup>(Z)</span> recover strong accuracy across every
+            homophily level.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="alignment-law">
+        <h2>An empirical law for cold-start accuracy</h2>
+        <p>
+          To test this across different graph scales and language models, I evaluated five
+          text-attributed graphs using the precomputed text encoders available for each dataset:
+          five encoders each on Cora, CiteSeer, and WikiCS (RoBERTa, SBERT, LLM2Vec, OpenAI emb-3,
+          and Platonic-Wiki-BERT), three on PubMed (RoBERTa, SBERT, LLM2Vec), and two on 41k-node
+          Amazon BookHis (RoBERTa, SBERT). That gives <strong>20 dataset and text-encoder
+          pairs</strong> crossed with <strong>3 structural encoders</strong> (Spectral-PPR,
+          SIGReg-JEPA, and BadView-SSL), for <strong>60 total configurations</strong> across three
+          strict zero-edge holdout seeds. For every hidden test edge, each model ranked the true
+          neighbor against 500 filtered non-neighbors using Mean Reciprocal Rank, where a higher
+          score means the true link lands closer to rank 1.
+        </p>
+        <p>
+          Before evaluating any test edges, I computed <strong>Mutual-10NN alignment</strong>, which
+          measures how often the pure topology space and the frozen text space agree on each node's
+          10 nearest neighbors. Because pooled configurations share datasets and encoders, the
+          strongest test is within-graph correlation: Mutual-10NN tracked pure zero-edge Mean
+          Reciprocal Rank with <strong>Pearson <span class="pgj-m">r</span> = 0.942 to 0.991</strong>
+          inside every individual graph, and <strong><span class="pgj-m">r</span> = 0.926</strong>
+          (Spearman <span class="pgj-m">&rho;</span> = 0.846) pooled across all 60 runs.
+        </p>
+
+        <figure class="pgj-fig">
+          <img
+            src="/images/platonic-graph-jepa/fig1-alignment-law.webp"
+            alt="Mutual-10NN alignment versus cold-start MRR across 60 configurations"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Figure 2:</strong> Unsupervised Mutual-10NN alignment plotted against pure
+            zero-edge Mean Reciprocal Rank across all 60 configurations. Top right is better.
+            BadView-SSL clusters at the bottom left, while good-view Spectral-PPR and neural
+            SIGReg-JEPA climb along the same trend line (<span class="pgj-m">r</span> = 0.926
+            pooled; 0.942 to 0.991 within each individual graph).
+          </figcaption>
+        </figure>
+
+        <div class="pgj-table-wrap">
+          <table class="pgj-table">
+            <thead>
+              <tr>
+                <th>Dataset (Text Encoder)</th>
+                <th class="num">Text-Cosine</th>
+                <th class="num">Sup-MLP</th>
+                <th class="num">BadView-SSL</th>
+                <th class="num">SIGReg Bayes</th>
+                <th class="num">Spectral Bayes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>WikiCS (LLM2Vec)</td>
+                <td class="num">0.319</td>
+                <td class="num">0.395</td>
+                <td class="num">0.041</td>
+                <td class="num">0.521</td>
+                <td class="num best">0.542</td>
+              </tr>
+              <tr>
+                <td>PubMed (RoBERTa)</td>
+                <td class="num">0.377</td>
+                <td class="num">0.389</td>
+                <td class="num">0.038</td>
+                <td class="num best">0.475</td>
+                <td class="num">0.468</td>
+              </tr>
+              <tr>
+                <td>CiteSeer (OpenAI emb-3)</td>
+                <td class="num">0.461</td>
+                <td class="num">0.457</td>
+                <td class="num">0.064</td>
+                <td class="num best">0.503</td>
+                <td class="num best">0.503</td>
+              </tr>
+              <tr>
+                <td>Cora (OpenAI emb-3)</td>
+                <td class="num">0.365</td>
+                <td class="num">0.370</td>
+                <td class="num">0.027</td>
+                <td class="num best">0.428</td>
+                <td class="num">0.423</td>
+              </tr>
+              <tr>
+                <td>BookHis (RoBERTa)</td>
+                <td class="num">0.369</td>
+                <td class="num">0.395</td>
+                <td class="num">0.126</td>
+                <td class="num best">0.426</td>
+                <td class="num">0.414</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="pgj-fig">
+          <img
+            src="/images/platonic-graph-jepa/fig4-main-comparison.webp"
+            alt="Main cold-start MRR comparison across five benchmarks"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Figure 3:</strong> Cold-start Mean Reciprocal Rank across all five graphs (3
+            seeds, 500 filtered negatives per edge). Across all 20 dataset and encoder pairs, neural
+            SIGReg-JEPA with zero negative edges matches or beats the exact Spectral-PPR oracle on
+            11 of 20 pairs.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="heterophily">
+        <h2>Moving beyond homophily</h2>
+        <p>
+          Citation networks are mostly homophilic, meaning similar nodes link to each other. Other
+          graphs are heterophilic, where links connect nodes with different roles, such as course
+          pages linking to faculty pages. A standard identity-predictor JEPA pulls linked nodes to
+          the same point, which keeps only positive graph eigenvalues and collapses to a coin flip
+          (0.499 ROC-AUC) under strong heterophily.
+        </p>
+        <p>
+          To handle disassortative links without negative sampling, I added a learned linear
+          predictor <span class="pgj-m">P<sub>S</sub></span>. Theorem 3 shows that this changes the
+          whitened JEPA objective from
+          <span class="pgj-m"><span class="rm">tr</span>(F<sup>&top;</sup> K<sub>S</sub> F)</span>
+          to
+          <span class="pgj-m">&Vert;F<sup>&top;</sup> K<sub>S</sub> F&Vert;<span class="pgj-ss"><i>F</i><span>2</span></span></span>,
+          selecting the top-<span class="pgj-m">k</span> eigenvectors by magnitude
+          <span class="pgj-m">|&lambda;<sub>i</sub>|</span> so both positive and negative modes
+          survive.
+        </p>
+        <p>
+          When I first trained <span class="pgj-m">P<sub>S</sub></span> with naive alternating SGD
+          updates, optimization got stuck at a <span class="pgj-m">P</span> = 0 saddle point on
+          strongly heterophilic graphs (0.493 AUC). Solving the closed-form inner predictor
+          <span class="pgj-m">P<sup>*</sup>(Z)</span> inside each batch and differentiating through
+          it removed that saddle point completely, lifting synthetic heterophilic SBM accuracy to
+          <strong>0.711 ROC-AUC</strong>. On real heterophilic graphs, Signed +
+          <span class="pgj-m">P<sub>S</sub></span> beat both raw text cosine and identity JEPA on
+          all three WebKB networks and reached <strong>0.293 MRR / 0.809 ROC-AUC</strong> on
+          24k-node Amazon-ratings (compared to 0.161 / 0.651 for raw text cosine).
+        </p>
+      </section>
+
+      <section id="anchors">
+        <h2>Anchors and cross-graph transfer</h2>
+        <p>
+          Because <span class="pgj-m">Q</span> is a single semi-orthogonal matrix instead of a deep
+          neural network, it has far fewer degrees of freedom and needs far fewer paired nodes to
+          fit. On WikiCS (8,191 observed nodes), fitting <span class="pgj-m">Q</span> on just
+          <strong>256 paired anchors (3.1% of the graph)</strong> already beat full-text cosine
+          similarity for both LLM2Vec and SBERT.
+        </p>
+        <p>
+          From there, I tested zero-shot transfer across completely disjoint graphs by evaluating
+          New-to-New cold-start links on a target graph using
+          <span class="pgj-m">&langle;Q<sub><span class="rm">src</span></sub> t<sub>u</sub>, Q<sub><span class="rm">src</span></sub> t<sub>v</sub>&rangle;</span>
+          where <span class="pgj-m">Q<sub><span class="rm">src</span></sub></span> was fitted
+          purely on a separate source graph. Because both endpoints pass through the same
+          <span class="pgj-m">Q<sub><span class="rm">src</span></sub></span>, any arbitrary sign or
+          rotational difference between the two graphs' eigenvectors cancels out inside the inner
+          product, and zero-shot transfer retained <strong>75.4% to 98.7%</strong> of in-domain
+          accuracy.
+        </p>
+
+        <figure class="pgj-fig">
+          <img
+            src="/images/platonic-graph-jepa/fig3-anchor-scaling.webp"
+            alt="Few-shot anchor scaling and unpaired Gromov-Wasserstein alignment"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Figure 4:</strong> Cold-start accuracy versus the number of paired anchor nodes
+            <span class="pgj-m">m</span> on Cora and WikiCS. Unpaired Gromov-Wasserstein
+            (<span class="pgj-m">m</span> = 0) beats random rotation on stronger embeddings, while 16
+            paired anchors immediately resolve global reflection symmetries.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="stress-tests">
+        <h2>Follow-up stress tests</h2>
+        <p>
+          After the main benchmark, I wanted to push on two tougher questions. First, how does a
+          frozen orthogonal rotation hold up against a fully supervised dual-encoder baseline
+          (DEAL, Hao et al., IJCAI 2020) when we replace random negatives with
+          <strong>HeaRT-style hard semantic negatives</strong>, where every test edge has to beat
+          the 500 non-neighbors with the highest text cosine similarity? Second, what happens when
+          unseen zero-edge nodes arrive with noisy or heavily missing attributes?
+        </p>
+
+        <div class="pgj-table-wrap">
+          <table class="pgj-table">
+            <thead>
+              <tr>
+                <th>HeaRT 500 Hard Semantic Negatives (3-Seed MRR)</th>
+                <th class="num">Text-Cosine</th>
+                <th class="num">Sup-MLP</th>
+                <th class="num">DEAL-Fused</th>
+                <th class="num">SIGReg Bayes</th>
+                <th class="num">Spectral Bayes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cora (SBERT)</td>
+                <td class="num">0.225</td>
+                <td class="num">0.202</td>
+                <td class="num">0.224</td>
+                <td class="num">0.257</td>
+                <td class="num best">0.263</td>
+              </tr>
+              <tr>
+                <td>CiteSeer (OpenAI emb-3)</td>
+                <td class="num">0.291</td>
+                <td class="num">0.280</td>
+                <td class="num">0.309</td>
+                <td class="num best">0.315</td>
+                <td class="num">0.313</td>
+              </tr>
+              <tr>
+                <td>PubMed (RoBERTa)</td>
+                <td class="num">0.101</td>
+                <td class="num">0.097</td>
+                <td class="num best">0.143</td>
+                <td class="num">0.130</td>
+                <td class="num">0.130</td>
+              </tr>
+              <tr>
+                <td>WikiCS (LLM2Vec)</td>
+                <td class="num">0.124</td>
+                <td class="num">0.149</td>
+                <td class="num">0.263</td>
+                <td class="num">0.283</td>
+                <td class="num best">0.309</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Platonic Graph Alignment beat supervised DEAL on <strong>3 of 4 datasets</strong> under
+          both random negatives and hard semantic negatives, reaching <strong>0.309 MRR</strong> on
+          WikiCS hard negatives (2.5x raw text cosine at 0.124). On 19.7k-node PubMed, DEAL tied
+          ours on random negatives (0.470 vs 0.469) and came out ahead by 0.013 on hard negatives
+          (0.143 vs 0.130). This highlights a real tradeoff: with 13.8k observed nodes, DEAL's
+          trainable text MLP can warp RoBERTa nonlinearly, whereas a single frozen rotation
+          <span class="pgj-m">Q</span> stays strictly linear.
+        </p>
+        <p>
+          For the attribute noise test, I added isotropic Gaussian noise to unseen test nodes up to
+          <span class="pgj-m">&sigma;</span> = 3.0 (nine times more noise energy than signal).
+          Because <span class="pgj-m">Q</span> projects from
+          <span class="pgj-m">d<sub>T</sub></span> dimensions down to
+          <span class="pgj-m">k</span> = 128, random noise spread across all input dimensions gets
+          filtered in proportion to <span class="pgj-m">&radic;(k / d<sub>T</sub>)</span>. At
+          <span class="pgj-m">&sigma;</span> = 3.0, pure <span class="pgj-m">Q</span> kept
+          <strong>47.9%</strong> of clean MRR on 384d SBERT, <strong>80.4%</strong> on 3072d OpenAI,
+          and <strong>84.8%</strong> on 4096d LLM2Vec (0.427 Bayes MRR versus 0.250 raw text
+          cosine).
+        </p>
+        <p>
+          For missing attributes on WikiCS, Platonic Bayes held <strong>0.530 MRR</strong> with 50%
+          of test coordinates deleted and <strong>0.354</strong> with 75% deleted (nearly 4x DEAL's
+          0.092). Past 90% zero-filled missingness, every mean-centered model (MLP, DEAL, and ours)
+          broke down because subtracting the dataset mean from raw zeros injects the negative mean
+          vector. Replacing missing entries with the feature mean avoids that bug.
+        </p>
+      </section>
+
+      <section id="limits">
+        <h2>Where alignment breaks down</h2>
+        <p>
+          Overall, this approach is deliberately minimal and specific, so it comes with clear
+          boundaries:
+        </p>
+        <ul>
+          <li>
+            <strong>Mismatched training views.</strong> Balestriero and LeCun's released
+            Platonic-Wiki-BERT model aligned Wikipedia text with imagined photographs of visual
+            scenes rather than academic citations. On citation graphs, its Mutual-10NN alignment
+            dropped to 0.074 to 0.168, and CiteSeer with that encoder was the single pair out of 20
+            where our method trailed a supervised MLP (0.218 vs 0.224).
+          </li>
+          <li>
+            <strong>Disjoint latent structure.</strong> In the Roman-empire graph, each node is a
+            single word in one Wikipedia article linked to the next word. Edges encode sequence
+            order while FastText encodes word identity, so the two views share almost no latent
+            states and pure alignment stays near chance (0.527 ROC-AUC).
+          </li>
+          <li>
+            <strong>Warm-start graphs with dense neighborhoods.</strong> When both candidate nodes
+            already have rich observed neighborhoods, explicit pairwise predictors like BUDDY or
+            LPFormer can count triangles and common neighbors directly. Decoupled node inner
+            products trade away that warm-start expressivity in exchange for cold-start speed and
+            modularity.
+          </li>
+        </ul>
+      </section>
+
+      <section id="looking-forward">
+        <h2>Looking forward</h2>
+        <p>
+          Overall, this implementation meets the core goal of making cold-start link prediction
+          simple, negative-free, and modular. You train one topology-only JEPA on random-walk pairs,
+          compute a single SVD, and swap in any frozen text encoder without retraining a GNN.
+        </p>
+        <p>
+          From here, three extensions stand out. For semi-inductive nodes that arrive with one to
+          three initial edges, rotated text embeddings <span class="pgj-m">Q t<sub>v</sub></span>
+          can initialize warm-start pairwise models like LPFormer so one system covers both ends of
+          the degree spectrum. Extending <span class="pgj-m">P<sub>S</sub></span> to per-relation
+          operators would open up directed, temporal, and multi-relational knowledge graphs.
+          Finally, replacing the observed-node embedding table with an inductive Graph Transformer
+          would remove the need to refresh topology coordinates as the graph grows.
+        </p>
+      </section>
+    </main>
+
+    <footer class="pgj-footer">
+      <a href="/about#writings" class="pgj-back">back</a>
+    </footer>
+
+    <script id="pgj-wikics-data" type="application/json" set:html={wikicsJson}></script>
+    <script id="pgj-so128-data" type="application/json" set:html={so128Json}></script>
+
+    <script>
+      let pgjCleanup = null;
+
+      function initPlatonicPage() {
+        const root = document.getElementById("pgj-pane-matrix");
+        if (!root || root.dataset.ready === "1") return;
+        root.dataset.ready = "1";
+
+        if (pgjCleanup) pgjCleanup();
+        const ac = new AbortController();
+        const { signal } = ac;
+        let geoTimer = 0;
+        let degRaf = 0;
+        let tocObserver = null;
+
+        pgjCleanup = () => {
+          clearInterval(geoTimer);
+          cancelAnimationFrame(degRaf);
+          tocObserver?.disconnect();
+          ac.abort();
+        };
+
+        const viewTabs = [...document.querySelectorAll("[data-pgj-view]")];
+        const noteEl = document.getElementById("pgj-hero-note");
+        const notes = {
+          matrix:
+            "Real WikiCS data on the right (frozen SBERT text encoder, 128D structural space). Switch between the 50 by 50 similarity matrix and the 2D cluster view. Rows and columns hold the same 50 Wikipedia articles grouped into 5 topics, so orange blocks along the diagonal mean each topic's text lines up with its own graph community.",
+          graph:
+            '2D view of 180 real WikiCS articles across 5 CS topics (frozen SBERT text encoder). Solid dots show hyperlink topology, and hollow rings show frozen SBERT text. Drag right from <strong>Before <span class="pgj-m">Q</span></strong> to <strong>After <span class="pgj-m">Q</span></strong> to snap the communities together.',
+        };
+        viewTabs.forEach((btn) => {
+          btn.addEventListener(
+            "click",
+            () => {
+              const view = btn.dataset.pgjView;
+              viewTabs.forEach((b) => {
+                const on = b === btn;
+                b.classList.toggle("is-on", on);
+                b.setAttribute("aria-selected", String(on));
+              });
+              document.getElementById("pgj-pane-matrix")?.classList.toggle("is-on", view === "matrix");
+              document.getElementById("pgj-pane-graph")?.classList.toggle("is-on", view === "graph");
+              if (noteEl && view && notes[view]) noteEl.innerHTML = notes[view];
+            },
+            { signal }
+          );
+        });
+
+        const soEl = document.getElementById("pgj-so128-data");
+        const canvas = document.getElementById("pgj-mat-canvas");
+        if (soEl && canvas) {
+          const GEO = JSON.parse(soEl.textContent || "{}");
+          const ctx = canvas.getContext("2d");
+          const tip = document.getElementById("pgj-mat-tip");
+          const gSlider = document.getElementById("pgj-g-slider");
+          const gBefore = document.getElementById("pgj-g-before");
+          const gAfter = document.getElementById("pgj-g-after");
+          const tabsEl = document.getElementById("pgj-ret-tabs");
+
+          let frameIdx = 0;
+          let qIdx = 0;
+
+          const colorFor = (v) => {
+            if (v >= 0) {
+              const t = Math.min(1, v / 0.56);
+              return `rgb(${Math.round(251 - t * 34)},${Math.round(250 - t * 143)},${Math.round(246 - t * 207)})`;
+            }
+            const t = Math.min(1, -v / 0.25);
+            return `rgb(${Math.round(251 - t * 30)},${Math.round(250 - t * 22)},${Math.round(246 - t * 14)})`;
+          };
+
+          const drawMat = (mat) => {
+            if (!ctx) return;
+            const N = mat.length;
+            const cell = canvas.width / N;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < N; i++) {
+              for (let j = 0; j < N; j++) {
+                ctx.fillStyle = colorFor(mat[i][j]);
+                ctx.fillRect(j * cell, i * cell, cell + 0.5, cell + 0.5);
+              }
+            }
+            ctx.strokeStyle = "rgba(29, 39, 42, 0.16)";
+            ctx.lineWidth = 1;
+            for (let b = 1; b < 5; b++) {
+              const p = b * 10 * cell;
+              ctx.beginPath();
+              ctx.moveTo(p, 0);
+              ctx.lineTo(p, canvas.height);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, p);
+              ctx.lineTo(canvas.width, p);
+              ctx.stroke();
+            }
+          };
+
+          const renderGeo = () => {
+            const fr = GEO.frames[frameIdx];
+            drawMat(fr.mat);
+            const stT = document.getElementById("pgj-st-t");
+            const stMrr = document.getElementById("pgj-st-mrr");
+            const stDiag = document.getElementById("pgj-st-diag");
+            if (stT) stT.textContent = `${Math.round(fr.t * 100)}%`;
+            if (stMrr) stMrr.textContent = fr.mrr.toFixed(3);
+            if (stDiag) stDiag.textContent = fr.diag_cos.toFixed(3);
+            gBefore?.classList.toggle("is-on", frameIdx === 0);
+            gAfter?.classList.toggle("is-on", frameIdx === GEO.frames.length - 1);
+
+            const q = fr.queries[qIdx];
+            const qt = document.getElementById("pgj-ret-qtitle");
+            const qh = document.getElementById("pgj-ret-hits");
+            const ul = document.getElementById("pgj-ret-list");
+            if (qt) qt.textContent = `${q.title} (0 edges)`;
+            const hits = q.top5.filter((x) => x.hit).length;
+            if (qh) {
+              qh.textContent = `${hits} / 5 true links`;
+              qh.classList.toggle("is-good", hits >= 4);
+            }
+            if (ul) {
+              ul.innerHTML = "";
+              q.top5.forEach((item, rank) => {
+                const li = document.createElement("li");
+                li.className = `pgj-ret__row ${item.hit ? "is-hit" : ""}`;
+                li.innerHTML = `<span class="pgj-ret__name">${rank + 1}. ${item.title}</span><span class="pgj-ret__right"><span>${item.score.toFixed(2)}</span><span class="pgj-ret__tag">${item.hit ? "TRUE" : "miss"}</span></span>`;
+                ul.appendChild(li);
+              });
+            }
+          };
+
+          if (tabsEl) {
+            tabsEl.innerHTML = "";
+            GEO.frames[0].queries.forEach((q, idx) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = `pgj-ret__tab ${idx === 0 ? "is-on" : ""}`;
+              b.textContent = q.title;
+              b.addEventListener(
+                "click",
+                () => {
+                  qIdx = idx;
+                  [...tabsEl.children].forEach((el, i) => el.classList.toggle("is-on", i === idx));
+                  renderGeo();
+                },
+                { signal }
+              );
+              tabsEl.appendChild(b);
+            });
+          }
+
+          canvas.addEventListener(
+            "mousemove",
+            (e) => {
+              if (!tip) return;
+              const rect = canvas.getBoundingClientRect();
+              const col = Math.min(49, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 50)));
+              const row = Math.min(49, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * 50)));
+              const val = GEO.frames[frameIdx].mat[row][col];
+              const linked = GEO.adj[row][col] === 1;
+              tip.innerHTML = `Topology row: <strong>${GEO.titles[row]}</strong> (${GEO.communities[Math.floor(row / 10)]})<br/>Text col: <strong>${GEO.titles[col]}</strong> (${GEO.communities[Math.floor(col / 10)]})<br/>128D cos: <strong>${val.toFixed(2)}</strong>${linked ? " &middot; <span style='color:#7ee2b8'>real hyperlink</span>" : ""}`;
+              tip.style.left = `${Math.min(e.clientX - rect.left + 44, 175)}px`;
+              tip.style.top = `${Math.max(e.clientY - rect.top - 10, 8)}px`;
+              tip.style.opacity = "1";
+            },
+            { signal }
+          );
+          canvas.addEventListener(
+            "mouseleave",
+            () => {
+              if (tip) tip.style.opacity = "0";
+            },
+            { signal }
+          );
+
+          const animGeo = (target) => {
+            clearInterval(geoTimer);
+            if (frameIdx === target) return;
+            const dir = target > frameIdx ? 1 : -1;
+            geoTimer = window.setInterval(() => {
+              frameIdx += dir;
+              if (gSlider) gSlider.value = String(frameIdx);
+              renderGeo();
+              if (frameIdx === target) clearInterval(geoTimer);
+            }, 50);
+          };
+
+          gSlider?.addEventListener(
+            "input",
+            (e) => {
+              clearInterval(geoTimer);
+              frameIdx = Number(e.target.value);
+              renderGeo();
+            },
+            { signal }
+          );
+          gBefore?.addEventListener("click", () => animGeo(0), { signal });
+          gAfter?.addEventListener("click", () => animGeo(GEO.frames.length - 1), { signal });
+          renderGeo();
+        }
+
+        const dataEl = document.getElementById("pgj-wikics-data");
+        const svg = document.getElementById("pgj-wiki-svg");
+        if (dataEl && svg) {
+          const WIKI = JSON.parse(dataEl.textContent || "{}");
+          const PAL = ["#2f5d84", "#3a7a65", "#c28a2b", "#b85432", "#6d568a"];
+          const ACCENT = "#d96b27";
+          const BG = "#fbfaf6";
+          const NS = "http://www.w3.org/2000/svg";
+          const mk = (tag, attrs = {}) => {
+            const el = document.createElementNS(NS, tag);
+            for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+            return el;
+          };
+
+          const W = 660, H = 450, CX = W / 2, CY = H / 2, SCALE = 168;
+          const toX = (x) => CX + x * SCALE;
+          const toY = (y) => CY - y * SCALE;
+
+          svg.innerHTML = "";
+          const defs = mk("defs");
+          const gHalos = mk("g");
+          const gLabels = mk("g");
+          const gThreads = mk("g");
+          const gPred = mk("g");
+          const gStruct = mk("g");
+          const gText = mk("g");
+          const gCold = mk("g");
+          svg.append(defs, gHalos, gLabels, gThreads, gPred, gStruct, gText, gCold);
+
+          WIKI.class_names.forEach((name, c) => {
+            const pts = WIKI.struct2d.filter((_, i) => WIKI.classes[i] === c);
+            const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+            const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+            const grad = mk("radialGradient", { id: `pgj-wh-${c}` });
+            grad.append(
+              mk("stop", { offset: "0%", "stop-color": PAL[c], "stop-opacity": 0.13 }),
+              mk("stop", { offset: "100%", "stop-color": PAL[c], "stop-opacity": 0 })
+            );
+            defs.append(grad);
+            gHalos.append(mk("circle", { cx: toX(mx), cy: toY(my), r: 72, fill: `url(#pgj-wh-${c})` }));
+            const norm = Math.hypot(mx, my) || 1;
+            const lbl = mk("text", {
+              x: toX(mx + (mx / norm) * 0.44),
+              y: toY(my + (my / norm) * 0.38),
+              "text-anchor": "middle",
+              "font-family": '"Source Serif 4", Georgia, serif',
+              "font-style": "italic",
+              "font-size": 12.5,
+              fill: PAL[c],
+              stroke: BG,
+              "stroke-width": 4,
+              "paint-order": "stroke",
+              opacity: 0.92,
+            });
+            lbl.textContent = name;
+            gLabels.append(lbl);
+          });
+
+          const items = WIKI.struct2d.map((s, i) => {
+            const col = PAL[WIKI.classes[i]];
+            const line = mk("line", { stroke: col, "stroke-width": 0.7 });
+            gThreads.append(line);
+            gStruct.append(
+              mk("circle", {
+                cx: toX(s[0]),
+                cy: toY(s[1]),
+                r: 3.8,
+                fill: col,
+                stroke: BG,
+                "stroke-width": 0.8,
+                opacity: 0.92,
+              })
+            );
+            const tRing = mk("circle", {
+              r: 4.6,
+              fill: "none",
+              stroke: col,
+              "stroke-width": 1.25,
+              opacity: 0.78,
+            });
+            gText.append(tRing);
+            return { sx: s[0], sy: s[1], ax: WIKI.aligned2d[i][0], ay: WIKI.aligned2d[i][1], line, tRing };
+          });
+
+          const predPaths = WIKI.cold_top_pred.map((u) => {
+            const path = mk("path", { fill: "none", stroke: ACCENT, "stroke-width": 1.7 });
+            gPred.append(path);
+            return { u, path };
+          });
+
+          const coldHalo = mk("circle", { r: 15, fill: ACCENT, opacity: 0.16 });
+          const coldDot = mk("circle", { r: 6.2, fill: ACCENT, stroke: BG, "stroke-width": 2 });
+          const coldLbl = mk("text", {
+            "font-family": '"Inter", sans-serif',
+            "font-size": 11.5,
+            "font-weight": 500,
+            fill: ACCENT,
+            stroke: BG,
+            "stroke-width": 3.5,
+            "paint-order": "stroke",
+          });
+          const tV = mk("tspan", { "font-family": '"Source Serif 4", Georgia, serif', "font-style": "italic", "font-size": 13 });
+          tV.textContent = "v";
+          const tStar = mk("tspan", { "baseline-shift": "super", "font-size": 9 });
+          tStar.textContent = "*";
+          const tRest = mk("tspan");
+          tRest.textContent = " (0 edges)";
+          coldLbl.append(tV, tStar, tRest);
+          gCold.append(coldHalo, coldDot, coldLbl);
+
+          const slider = document.getElementById("pgj-q-slider");
+          const btnBefore = document.getElementById("pgj-btn-before");
+          const btnAfter = document.getElementById("pgj-btn-after");
+          const mDeg = document.getElementById("pgj-m-deg");
+          const mErr = document.getElementById("pgj-m-err");
+          const mHits = document.getElementById("pgj-m-hits");
+          let curDeg = 115;
+
+          const renderAngle = (deg) => {
+            curDeg = deg;
+            const rad = (deg * Math.PI) / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            const rot = (x, y) => [x * cos - y * sin, x * sin + y * cos];
+            let errSum = 0;
+            const threadOp = deg > 8 ? 0.24 : 0.36;
+            for (const d of items) {
+              const [rx, ry] = rot(d.ax, d.ay);
+              errSum += Math.hypot(rx - d.sx, ry - d.sy);
+              d.line.setAttribute("x1", String(toX(d.sx)));
+              d.line.setAttribute("y1", String(toY(d.sy)));
+              d.line.setAttribute("x2", String(toX(rx)));
+              d.line.setAttribute("y2", String(toY(ry)));
+              d.line.setAttribute("stroke-opacity", String(threadOp));
+              d.tRing.setAttribute("cx", String(toX(rx)));
+              d.tRing.setAttribute("cy", String(toY(ry)));
+            }
+            const [crx, cry] = rot(WIKI.cold2d[0], WIKI.cold2d[1]);
+            const cxp = toX(crx);
+            const cyp = toY(cry);
+            coldHalo.setAttribute("cx", String(cxp));
+            coldHalo.setAttribute("cy", String(cyp));
+            coldDot.setAttribute("cx", String(cxp));
+            coldDot.setAttribute("cy", String(cyp));
+            coldLbl.setAttribute("x", String(cxp + 10));
+            coldLbl.setAttribute("y", String(cyp - 9));
+
+            const lockFactor = Math.max(0, 1 - deg / 28);
+            predPaths.forEach(({ u, path }, k) => {
+              const tx = toX(items[u].sx);
+              const ty = toY(items[u].sy);
+              const bend = k % 2 === 0 ? 0.16 : -0.16;
+              const mx = (cxp + tx) * 0.5 + (cyp - ty) * bend;
+              const my = (cyp + ty) * 0.5 + (tx - cxp) * bend;
+              path.setAttribute("d", `M${cxp},${cyp}Q${mx},${my} ${tx},${ty}`);
+              path.setAttribute("stroke-opacity", String(lockFactor * 0.88));
+            });
+            if (mDeg) mDeg.textContent = `${Math.round(deg)}°`;
+            if (mErr) mErr.textContent = (errSum / items.length).toFixed(2);
+            if (mHits) mHits.textContent = `${Math.min(8, Math.max(0, Math.round(Math.cos(rad) * 8)))} / 8`;
+            btnAfter?.classList.toggle("is-on", deg < 10);
+            btnBefore?.classList.toggle("is-on", deg > 80);
+          };
+
+          const animDeg = (target) => {
+            cancelAnimationFrame(degRaf);
+            const start = curDeg;
+            const t0 = performance.now();
+            const step = (now) => {
+              const p = Math.min(1, (now - t0) / 720);
+              const v = start + (target - start) * (1 - Math.pow(1 - p, 3));
+              if (slider) slider.value = String(Math.round(115 - v));
+              renderAngle(v);
+              if (p < 1) degRaf = requestAnimationFrame(step);
+            };
+            degRaf = requestAnimationFrame(step);
+          };
+
+          slider?.addEventListener(
+            "input",
+            (e) => {
+              cancelAnimationFrame(degRaf);
+              renderAngle(115 - Number(e.target.value));
+            },
+            { signal }
+          );
+          btnBefore?.addEventListener("click", () => animDeg(115), { signal });
+          btnAfter?.addEventListener("click", () => animDeg(0), { signal });
+          if (slider) slider.value = "0";
+          renderAngle(115);
+        }
+
+        const toc = document.getElementById("pgj-toc");
+        const bodyEl = document.querySelector(".pgj-article");
+        if (toc && bodyEl) {
+          const updateToc = () => {
+            toc.classList.toggle("is-visible", bodyEl.getBoundingClientRect().top < 240);
+          };
+          window.addEventListener("scroll", updateToc, { passive: true, signal });
+          updateToc();
+
+          const tocLinks = [...toc.querySelectorAll("a")];
+          const secs = tocLinks.map((a) => document.querySelector(a.getAttribute("href") || "")).filter(Boolean);
+          tocObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  tocLinks.forEach((a) =>
+                    a.classList.toggle("is-active", a.getAttribute("href") === `#${entry.target.id}`)
+                  );
+                }
+              });
+            },
+            { rootMargin: "-15% 0px -70% 0px" }
+          );
+          secs.forEach((s) => tocObserver.observe(s));
+        }
+      }
+
+      document.addEventListener("astro:before-swap", () => {
+        if (pgjCleanup) {
+          pgjCleanup();
+          pgjCleanup = null;
+        }
+      });
+      document.addEventListener("astro:page-load", initPlatonicPage);
+      initPlatonicPage();
+    </script>
+  </body>
+</html>
