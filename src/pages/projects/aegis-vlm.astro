@@ -1,5 +1,5 @@
 ---
-import Watercolor from "../../components/Watercolor.astro";
+import "../../styles/components/disclosure.css";
 import headHtml from "../../data/ptb-head.html?raw";
 import bodyHtml from "../../data/ptb-body.html?raw";
 ---
@@ -9,7 +9,6 @@ import bodyHtml from "../../data/ptb-body.html?raw";
     <Fragment set:html={headHtml} />
   </head>
   <body>
-    <Watercolor />
     <Fragment set:html={bodyHtml} />
   </body>
 </html>
