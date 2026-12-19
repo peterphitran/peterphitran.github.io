@@ -1,17 +1,15 @@
 ---
+import { existsSync } from "node:fs";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { galleryChapters } from "../data/gallery";
 import { commonplaceTabs } from "../data/commonplace";
 import "../styles/pages/commonplace/index.css";
 
-// Watercolor margins surround the original photos only on the album index.
-const artwork: Record<string, string> = {
-  california: "california",
-  europe: "europe",
-  japan: "japan",
-  colorado: "colorado",
-};
+for (const { id } of galleryChapters) {
+  const artwork = `public/images/portfolio/${id}.webp`;
+  if (!existsSync(artwork)) throw new Error(`Missing album artwork at ${artwork}`);
+}
 ---
 
 <Base title="Commonplace" sidebar
@@ -42,31 +40,17 @@ const artwork: Record<string, string> = {
       aria-labelledby="tab-photos"
       data-panel-id="photos"
     >
-      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-        <defs>
-          <filter id="watercolor">
-            <feGaussianBlur stdDeviation="1.8" in="SourceGraphic" result="pigment" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.045 0.18" numOctaves="3" result="grain" />
-            <feDisplacementMap in="pigment" in2="grain" scale="32" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
       <div class="album-grid">
         {galleryChapters.map((album, idx) => {
           const cover = album.photos.find((photo) => photo.id === album.coverId) ?? album.photos[0]!;
-          const illustration = artwork[album.id];
           return (
             <a
               href={`/gallery/${album.id}/`}
               class="album-card"
             >
               <div class="album-cover" data-scene={album.id}>
-                {illustration ? (
-                  <img class="wash" src={`/images/portfolio/${illustration}.webp`} alt=""
-                    loading={idx === 0 ? "eager" : "lazy"} />
-                ) : (
-                  <Image class="wash wash--soft" src={cover.src} alt="" width={640} format="webp" loading="lazy" />
-                )}
+                <img class="wash" src={`/images/portfolio/${album.id}.webp`} alt=""
+                  loading={idx === 0 ? "eager" : "lazy"} />
                 <Image
                   class="album-photo"
                   src={cover.src}

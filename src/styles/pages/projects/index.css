@@ -17,3 +17,24 @@
 .work summary:hover, .work summary:focus-visible { color: var(--accent); }
 .work details[open] summary { margin-bottom: 1rem; }
 #writings h3 { margin-bottom: 15px; }
+
+/* Each project has a single heading and link in every view. */
+.work:not([data-view="technical"]) .project-detail,
+.work[data-view="technical"] .project-summary,
+.work[data-view="technical"] [data-kind="creative"],
+.work[data-view="creative"] [data-kind="technical"],
+.work[data-view="all"] [data-highlight="no"],
+.work:not([data-view="all"]) .all-technical,
+.work[data-view="technical"] #writings:not(:has([data-kind="technical"])),
+.work[data-view="creative"] #writings:not(:has([data-kind="creative"])),
+#writings:not(:has([data-kind])) {
+  display: none;
+}
+
+.all-technical {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 1rem;
+  padding-block: 5px;
+}
+.all-technical:hover { text-decoration: underline; }

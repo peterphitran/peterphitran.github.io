@@ -54,9 +54,11 @@ Polish and extend the personal portfolio site. Recently shipped the Open Source 
 
 ### 2026-12-18 | Hina Mincho portfolio
 
+- The Work page renders each project once. All shows highlights, and the Technical filter shows the full list with longer descriptions. Link directly to /projects/#technical.
 - The current Astro landing page uses a nautilus and two links. About Me, Work and Commonplace share the sidebar in Base.astro. Fonts are local in public/fonts.
 - Work lives at /projects/. Blog entries default to technical and can set kind to creative. Respect hidden flags on both collections. The old About anchors still lead to Work.
-- Edit galleryChapters for album ordering and coverId. Watercolor artwork only appears on the Commonplace index. The original photos are used in each album.
+- Edit galleryChapters for album ordering and coverId. Add a matching public/images/portfolio/<album-id>.webp for every cover. Watercolor artwork only appears on the Commonplace index. The original photos are used in each album.
+- SocialImage.astro sets the shared 1200 × 630 nautilus preview for Open Graph and Twitter.
 
 
 > Format per entry: Symptom → Root cause → Tried → Fix → Status → Alternatives.

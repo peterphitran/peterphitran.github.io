@@ -8,17 +8,19 @@ const posts = (await getCollection("blog"))
   .filter((post) => !post.data.hidden)
   .sort((a, b) => b.data.date.localeCompare(a.data.date));
 
-
-const highlights = [
-  ...featuredProjects.slice(0, 1),
-  {
-    name: "Beyond the Frame",
-    summary: "Travel photographs that continue into watercolor and ink.",
-    href: "/commonplace/",
-    kind: "creative",
-  },
-  ...featuredProjects.slice(1),
-];
+const projects = visibleProjects.map((project) => ({
+  ...project,
+  kind: "technical",
+  highlight: featuredProjects.includes(project),
+}));
+projects.splice(1, 0, {
+  name: "Beyond the Frame",
+  summary: "Travel photographs that continue into watercolor and ink.",
+  detail: "",
+  href: "/commonplace/",
+  kind: "creative",
+  highlight: true,
+});
 ---
 
 <Base title="Work" description="Peter Tran’s technical and creative projects and writing." sidebar>
@@ -27,7 +29,7 @@ const highlights = [
       <h1>Work</h1>
       <div class="work-filters" role="group" aria-label="Filter projects and writing">
         {["All", "Technical", "Creative"].map((label) => (
-          <button type="button" data-filter={label.toLowerCase()} aria-pressed={label === "All" ? "true" : "false"}>
+          <button type="button" id={label.toLowerCase()} data-filter={label.toLowerCase()} aria-pressed={label === "All" ? "true" : "false"}>
             {label}
           </button>
         ))}
@@ -35,22 +37,17 @@ const highlights = [
     </div>
     <section id="projects" aria-labelledby="projects-heading">
       <h2 id="projects-heading">Projects</h2>
-      {highlights.map((project) => (
-        <div class="work-entry" data-kind={"kind" in project ? project.kind : "technical"}>
+      {projects.map((project) => (
+        <div class="work-entry" data-kind={project.kind} data-highlight={project.highlight ? "yes" : "no"}>
           <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
-          <p>{project.summary}</p>
+          <p class="project-summary">{project.summary}</p>
+          {project.detail && <p class="project-detail">{project.detail}</p>}
         </div>
       ))}
-      {visibleProjects.length > 0 && (
-        <details data-kind="technical">
-          <summary>Full project archive</summary>
-          {visibleProjects.map((project) => (
-            <div class="work-entry">
-              <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
-              <p>{project.detail}</p>
-            </div>
-          ))}
-        </details>
+      {visibleProjects.length > featuredProjects.length && (
+        <a class="all-technical" href="#technical" data-astro-reload>
+          View all {visibleProjects.length} technical projects <span aria-hidden="true">→</span>
+        </a>
       )}
       <details data-kind="creative">
         <summary>Websites</summary>
@@ -79,18 +76,32 @@ const highlights = [
     if (!root || root.dataset.bound) return;
     root.dataset.bound = "true";
     const buttons = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
-    const entries = root.querySelectorAll<HTMLElement>("[data-kind]");
-    const writing = root.querySelector<HTMLElement>("#writings")!;
+
+    function select(filter: string) {
+      root!.dataset.view = filter;
+      buttons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      });
+    }
+
+    function fromHash() {
+      const filter = location.hash.slice(1);
+      select(filter === "technical" || filter === "creative" ? filter : "all");
+    }
+
     buttons.forEach((button) => {
       button.addEventListener("click", () => {
-        const filter = button.dataset.filter;
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-        entries.forEach((item) => {
-          item.hidden = filter !== "all" && item.dataset.kind !== filter;
-        });
-        writing.hidden = !writing.querySelector("[data-kind]:not([hidden])");
+        const filter = button.dataset.filter!;
+        const hash = filter === "all" ? "" : "#" + filter;
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+        select(filter);
       });
     });
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    document.addEventListener("astro:before-swap", () => {
+      window.removeEventListener("hashchange", fromHash);
+    }, { once: true });
   }
   initWork();
   document.addEventListener("astro:page-load", initWork);

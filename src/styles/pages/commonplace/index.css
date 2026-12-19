@@ -28,11 +28,6 @@
   mix-blend-mode: multiply;
   mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent);
 }
-.wash--soft {
-  opacity: 0.64;
-  filter: url(#watercolor);
-  mask-image: radial-gradient(ellipse closest-side, black 40%, transparent 100%);
-}
 .album-photo {
   width: 35.4%;
   height: 96%;
@@ -43,6 +38,9 @@
 .album-cover[data-scene="colorado"] .album-photo { left: -6.8%; }
 .album-cover[data-scene="japan"] { aspect-ratio: 1180 / 527; }
 .album-cover[data-scene="japan"] .album-photo { width: 40%; height: 96%; object-position: center 64%; }
+.album-cover[data-scene="boston-chicago"] .wash { height: 95%; object-fit: fill; }
+.album-cover[data-scene="boston-chicago"] .album-photo { width: 38%; }
+.album-cover[data-scene="coast-2023"] .album-photo { width: 37.5%; height: 96.5%; object-position: center 70%; }
 .album-meta h2, .cp-item h2 {
   font-size: clamp(1.56rem, 2.2vw, 1.94rem);
   line-height: 1.25;

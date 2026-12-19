@@ -1,4 +1,5 @@
 ---
+import SocialImage from "../../components/SocialImage.astro";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "../../styles/pages/projects/invaris.css";
@@ -6,7 +7,6 @@ import "../../styles/pages/projects/invaris.css";
 const title = "Invaris: Deterministic Verification for Coding Agents";
 const description =
   "Improving the correctness to cost tradeoff of AI coding agents by replacing on the fly, token expensive verification loops with a deterministic, diff-scoped local pipeline.";
-const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin).toString();
 ---
 
 <!doctype html>
@@ -21,11 +21,7 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
     <meta property="og:title" content={`${title} · Peter Tran`} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={socialImage} />
+    <SocialImage />
   </head>
 
   <body>

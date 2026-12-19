@@ -1,4 +1,5 @@
 ---
+import SocialImage from "../../components/SocialImage.astro";
 import { ClientRouter } from "astro:transitions";
 import wikicsData from "../../data/wikics-alignment.json";
 import so128Data from "../../data/wikics-so128.json";
@@ -7,7 +8,6 @@ import "../../styles/pages/blog/platonic-graph-jepa.css";
 const title = "Aligning Graph Topology and Text Through One Orthogonal Rotation";
 const description =
   "Graph neural networks break down when a new node arrives with zero edges. One encoder trained on graph links alone and a frozen text encoder line up through a single semi-orthogonal projection.";
-const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin).toString();
 const wikicsJson = JSON.stringify(wikicsData);
 const so128Json = JSON.stringify(so128Data);
 ---
@@ -25,9 +25,7 @@ const so128Json = JSON.stringify(so128Data);
     <meta property="og:title" content={`${title} · Peter Tran`} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
-    <meta property="og:image" content={socialImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={socialImage} />
+    <SocialImage />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
