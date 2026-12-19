@@ -1,7 +1,7 @@
 :root {
   --scrollbar-thumb: rgba(22, 53, 86, 0.22);
   --scrollbar-thumb-hover: rgba(22, 53, 86, 0.38);
-  --scrollbar-track: #e9ebe6;
+  --scrollbar-track: var(--paper);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }

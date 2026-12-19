@@ -1,59 +1,53 @@
 .portfolio-nav {
-  position: relative;
-  z-index: 30;
-  width: 100%;
-  padding-top: calc(18px + env(safe-area-inset-top, 0px));
-  color: var(--ink, #163556);
-  font-family: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
-  font-weight: 500;
-  letter-spacing: 0.15em;
+  position: sticky;
+  top: 8vh;
+  padding-top: 10px;
 }
 
-.portfolio-nav__inner {
+.portfolio-nav a { text-decoration: none; position: relative; }
+
+.portfolio-brand {
+  font: 400 clamp(1.75rem, 3vw, 2.5rem)/1.2 var(--font-display);
+  white-space: nowrap;
+  letter-spacing: 0.0104em;
+}
+
+.portfolio-nav nav {
+  margin-top: 44px;
   display: flex;
-  width: min(1120px, calc(100% - clamp(48px, 8vw, 112px)));
-  min-height: 52px;
-  margin-inline: auto;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  font-size: clamp(1.125rem, 1.65vw, 1.375rem);
 }
 
-.portfolio-nav__links {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 2.5rem);
-  font-size: 0.94rem;
+.portfolio-nav [aria-current]::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  left: -20px;
+  top: calc(50% - 3px);
+  border-radius: 50%;
 }
 
-.portfolio-nav__links a {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  border-bottom: 1px solid transparent;
-  color: var(--ink-soft, #315a82);
-  text-decoration: none;
-  touch-action: manipulation;
-  transition:
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.portfolio-nav__links a:hover {
-  color: var(--ink, #163556);
-}
-
-.portfolio-nav__links a:active {
-  transform: scale(0.97);
-}
-
-.portfolio-nav__links a[aria-current="page"] {
-  border-bottom-color: var(--ink, #163556);
-  color: var(--ink, #163556);
-}
-
-@media (max-width: 600px) {
-  .portfolio-nav__inner {
-    width: calc(100% - 48px);
+@media (max-width: 700px) {
+  .portfolio-nav { position: static; padding: 0; margin-bottom: 45px; }
+  .portfolio-brand { font-size: 2rem; }
+  .portfolio-nav nav {
+    margin-top: 15px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 6vw;
+    font-size: clamp(0.94rem, 4vw, 1.125rem);
+  }
+  .portfolio-nav nav a { padding-block: 5px; }
+  .portfolio-nav [aria-current]::before {
+    top: auto;
+    bottom: -3px;
+    left: calc(50% - 3px);
+    width: 5px;
+    height: 5px;
   }
 }

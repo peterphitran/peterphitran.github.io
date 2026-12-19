@@ -105,3 +105,7 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+/* Long identifiers may wrap in prose. Code blocks retain their own scroll area. */
+.post-body { overflow-wrap: anywhere; }
+.post-body :not(pre) > code { white-space: normal; }

@@ -6,6 +6,7 @@ const blog = defineCollection({
     title: z.string(),
     date: z.string(),
     excerpt: z.string(),
+    kind: z.enum(["technical", "creative"]).default("technical"),
     hidden: z.boolean().optional(),
   }),
 });

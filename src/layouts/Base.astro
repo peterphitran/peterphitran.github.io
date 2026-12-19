@@ -2,14 +2,8 @@
 import "../styles/base/theme.css";
 import "../styles/base/scrollbar.css";
 import "../styles/layouts/base.css";
-import "@fontsource/shippori-mincho/latin-400.css";
-import "@fontsource/shippori-mincho/latin-500.css";
-import "@fontsource-variable/newsreader";
-import "@fontsource-variable/newsreader/wght-italic.css";
-import "@fontsource-variable/ysabeau-office";
-import "@fontsource-variable/ysabeau-office/wght-italic.css";
-import "@fontsource-variable/ysabeau-sc";
 import { ClientRouter } from "astro:transitions";
+import SiteNav from "../components/SiteNav.astro";
 import PageHero from "../components/PageHero.astro";
 
 interface HeroOptions {
@@ -20,6 +14,8 @@ interface HeroOptions {
 interface Props {
   title: string;
   description?: string;
+  home?: boolean;
+  sidebar?: boolean;
   wide?: boolean;
   reading?: boolean;
   hero?: HeroOptions;
@@ -29,6 +25,8 @@ interface Props {
 const {
   title,
   description,
+  home = false,
+  sidebar = false,
   wide = false,
   reading = false,
   hero,
@@ -44,10 +42,10 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#e9ebe6" />
+    <meta name="theme-color" content="#faf5f3" />
     <title>{title === "Home" ? "Peter Tran" : `${title} · Peter Tran`}</title>
     {description && <meta name="description" content={description} />}
-    <meta property="og:title" content={title === "Home" ? "hey! i'm peter" : `${title} · Peter Tran`} />
+    <meta property="og:title" content={title === "Home" ? "Peter Tran" : `${title} · Peter Tran`} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content="website" />
     <meta property="og:image" content={socialImage} />
@@ -55,31 +53,32 @@ const socialImage = new URL("/og-preview-v2.png", Astro.site ?? Astro.url.origin
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={socialImage} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString()} />
+    <link rel="preload" href="/fonts/hina-mincho.woff" as="font" type="font/woff" crossorigin />
     <ClientRouter />
   </head>
 
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="ground-split" aria-hidden="true"></div>
-    <div class="paper-grain" aria-hidden="true"></div>
-
     <div
       class:list={[
-        "page",
+        home ? "landing" : "page",
         {
+          "page--sidebar": sidebar,
           "page--wide": wide,
           "page--reading": reading,
         },
       ]}
     >
+      {sidebar && <SiteNav />}
       <main id="main-content" tabindex="-1">
         {hero && <PageHero title={title} intro={hero.intro} compact={hero.compact} />}
         <slot />
       </main>
 
-      <footer class="back-footer">
+      {!home && !sidebar && <footer class="back-footer">
         <a href={backHref} class="back-button">back</a>
-      </footer>
+      </footer>}
     </div>
   </body>
 </html>

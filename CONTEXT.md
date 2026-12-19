@@ -52,6 +52,13 @@ Polish and extend the personal portfolio site. Recently shipped the Open Source 
 
 ## 3. Issue Log
 
+### 2026-12-18 | Hina Mincho portfolio
+
+- The current Astro landing page uses a nautilus and two links. About Me, Work and Commonplace share the sidebar in Base.astro. Fonts are local in public/fonts.
+- Work lives at /projects/. Blog entries default to technical and can set kind to creative. Respect hidden flags on both collections. The old About anchors still lead to Work.
+- Edit galleryChapters for album ordering and coverId. Watercolor artwork only appears on the Commonplace index. The original photos are used in each album.
+
+
 > Format per entry: Symptom → Root cause → Tried → Fix → Status → Alternatives.
 
 ### Phone menu links untappable on interior hero pages (2026-10-23)

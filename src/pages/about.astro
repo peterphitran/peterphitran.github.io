@@ -1,119 +1,35 @@
 ---
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
-import { featuredProjects } from "../data/projects";
-import matterhornSketch from "../assets/matterhorn-sketch.png";
+import SiteFooter from "../components/SiteFooter.astro";
 import "../styles/pages/about.css";
-
-const writings = (await getCollection("blog"))
-  .filter((post) => !post.data.hidden)
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
-
-const fmtShort = (d: string) =>
-  new Date(d).toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 ---
 
-<Base
-  title="About"
-  description="About Peter Tran, selected projects, and writings."
->
-  <div class="matterhorn-backdrop" aria-hidden="true">
-    <Image
-      src={matterhornSketch}
-      alt=""
-      widths={[900, 1400, 1672]}
-      sizes="40vw"
-      format="webp"
-      quality={82}
-      loading="lazy"
-    />
+<Base title="About Me" description="Peter Tran, computer science and mathematics at UT Arlington." sidebar>
+  <h1>About Me</h1>
+  <div class="about-bio">
+    <p>I’m Peter. I study computer science and mathematics at UT Arlington.</p>
+    <p>
+      I’ve worked on link prediction at DIAL Labs and built software at JPMorgan Chase,
+      Aereos, and Mansfield ISD.
+    </p>
+    <p>
+      I’m interested in inference engineering, reinforcement learning, world models,
+      mechanistic interpretability, multimodal AI security, and translational bioinformatics.
+    </p>
+    <p>Outside of work, I run, hike, and take photos.</p>
   </div>
-
-  <div class="read-grid">
-    <div class="read-grid__main">
-      <section class="about-intro" aria-labelledby="about-heading">
-        <h1 id="about-heading" class="page-title">About</h1>
-        <p class="page-intro">Computer Science &amp; Mathematics, UT Arlington</p>
-
-        <div class="about-bio">
-          <p>
-            Previously DIAL Labs (graph link prediction research), JP Morgan Chase, Aereos, and
-            Mansfield ISD.
-          </p>
-          <p>
-            My current interests are inference engineering, reinforcement learning, world models,
-            mechinterp, multimodal ai security, and translational bioinformatics.
-          </p>
-        </div>
-      </section>
-
-      <section class="projects-block" id="projects" aria-labelledby="projects-heading">
-        <h2 id="projects-heading" class="section-heading">Projects</h2>
-
-        <ol class="project-list" role="list">
-          {featuredProjects.map((project) => (
-            <li>
-              <h3>
-                {project.href ? (
-                  <a
-                    href={project.href}
-                    target={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "_blank" : undefined}
-                    rel={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "noreferrer" : undefined}
-                  >
-                    {project.name}
-                  </a>
-                ) : (
-                  project.name
-                )}
-              </h3>
-              <p>{project.summary}</p>
-            </li>
-          ))}
-
-          <li class="project-more">
-            <a href="/projects/" class="project-more__link">
-              <span>More projects</span>
-              <svg
-                class="project-more__chevron"
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4.25 2.5L7.75 6L4.25 9.5"
-                  stroke="currentColor"
-                  stroke-width="1.35"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </a>
-          </li>
-        </ol>
-      </section>
-
-      <section class="writings-block" id="writings" aria-labelledby="writings-heading">
-        <h2 id="writings-heading" class="section-heading">Writings</h2>
-
-        <ol class="writings-list" role="list">
-          {writings.map((post) => (
-            <li>
-              <h3><a href={`/blog/${post.slug}`}>{post.data.title}</a></h3>
-              <span class="leader" aria-hidden="true"></span>
-              <time class="meta" datetime={post.data.date}>
-                {fmtShort(post.data.date)}
-              </time>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </div>
-  </div>
+  <a class="work-link" href="/projects/">Explore my projects and writing</a>
+  <SiteFooter />
 </Base>
+
+<script>
+  // Keep links from older posts and external bookmarks working.
+  function openArchive() {
+    if (location.pathname.replace(/\/$/, "") === "/about" &&
+        ["#projects", "#writings"].includes(location.hash)) {
+      location.replace("/projects/" + location.hash);
+    }
+  }
+  document.addEventListener("astro:page-load", openArchive);
+  window.addEventListener("hashchange", openArchive);
+</script>

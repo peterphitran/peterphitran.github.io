@@ -29,7 +29,7 @@ export const projects: ProjectItem[] = [
   {
     name: "Aegis",
     summary:
-      "RL post-trained Ministral-3-8B defending robots against physical prompt injections, visual hazards, and tampered camera streams.",
+      "Testing how robots respond to misleading visual instructions.",
     detail:
       "Post-trained Ministral-3-8B with reinforcement learning to detect physical prompt injections, visual hazards, and tampered camera feeds on embodied robot pipelines.",
     stack: "PyTorch, LoRA, Modal, Halo",
@@ -39,7 +39,7 @@ export const projects: ProjectItem[] = [
   {
     name: "Invaris",
     summary:
-      "Deterministic, diff-scoped local verification gateway for AI coding agents across Python, TypeScript, and Rust.",
+      "Choosing which tests to run when a coding agent changes a file.",
     detail:
       "Local verification gateway that takes test, lint, coverage, and mutation-testing orchestration out of coding agents' reasoning loops, keeping raw logs on disk and returning compact structured verdicts.",
     stack: "Python, Git, SQLite, MCP",

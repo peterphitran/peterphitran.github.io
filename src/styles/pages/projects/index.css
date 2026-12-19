@@ -1,177 +1,19 @@
-/* Full-bleed grained Impression etching blended directly into the blue-slate panel */
-.impression-backdrop {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: calc(50% + 260px);
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.impression-backdrop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 80%;
-  mix-blend-mode: multiply;
-  opacity: 0.78;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.35) 0%,
-    rgba(0, 0, 0, 0.92) 22%,
-    rgba(0, 0, 0, 1) 82%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.35) 0%,
-    rgba(0, 0, 0, 0.92) 22%,
-    rgba(0, 0, 0, 1) 82%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
-}
-
-.projects-archive {
-  margin-top: 2.25rem;
-}
-
-.archive-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.work-heading, .work-filters {
   display: flex;
-  flex-direction: column;
-  gap: 2.1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px clamp(28px, 4vw, 60px);
 }
-
-.archive-item h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.32rem;
-  font-weight: 500;
-  color: var(--ink);
+.work-filters { gap: 8px 26px; }
+.work h2 {
+  font-size: 1.56rem;
+  color: var(--accent);
+  margin: 1.35em 0 0.72em;
 }
-
-.archive-item h2 a {
-  color: inherit;
-  text-decoration-color: rgba(22, 53, 86, 0.30);
-  text-underline-offset: 4px;
-}
-
-.archive-item h2 a:hover {
-  text-decoration-color: var(--ink);
-}
-
-.archive-item p {
-  max-width: 58ch;
-  margin: 0.35rem 0 0;
-  color: var(--ink-body);
-  font-size: 0.98rem;
-  line-height: 1.65;
-}
-
-.websites-section {
-  margin-top: 2.4rem;
-}
-
-.websites-dropdown__summary {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  cursor: pointer;
-  list-style: none;
-  color: var(--ink);
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.websites-dropdown__summary::-webkit-details-marker {
-  display: none;
-}
-
-.websites-dropdown__row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.websites-dropdown__title {
-  font-family: var(--font-serif);
-  font-size: 1.32rem;
-  font-weight: 500;
-  line-height: 1.18;
-  text-decoration: underline;
-  text-decoration-color: rgba(22, 53, 86, 0.30);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: color var(--dur-ui) ease, text-decoration-color var(--dur-ui) ease;
-}
-
-.websites-dropdown__summary:hover .websites-dropdown__title {
-  color: #0e2640;
-  text-decoration-color: var(--ink);
-}
-
-.websites-dropdown__chevron {
-  color: var(--ink-faint);
-  transition: transform 200ms var(--ease-out), color var(--dur-ui) ease;
-}
-
-.websites-dropdown__summary:hover .websites-dropdown__chevron {
-  color: var(--ink);
-}
-
-.websites-dropdown[open] .websites-dropdown__chevron {
-  transform: rotate(90deg);
-}
-
-.websites-dropdown__hint {
-  max-width: 58ch;
-  margin-top: 0.32rem;
-  color: var(--ink-body);
-  font-size: 0.97rem;
-  line-height: 1.65;
-}
-
-.websites-sublist {
-  margin: 1rem 0 0 0.2rem;
-  padding: 0.15rem 0 0.15rem 1.15rem;
-  list-style: none;
-  border-left: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.websites-sublist h3 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.14rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--ink);
-}
-
-.websites-sublist h3 a {
-  color: inherit;
-  text-decoration-color: rgba(22, 53, 86, 0.30);
-  text-underline-offset: 4px;
-}
-
-.websites-sublist h3 a:hover {
-  text-decoration-color: var(--ink);
-}
-
-.websites-sublist p {
-  margin: 0.22rem 0 0;
-  font-size: 0.95rem;
-  color: var(--ink-soft);
-}
-
-@media (max-width: 920px) {
-  .impression-backdrop {
-    display: none;
-  }
-}
+.work h3 { margin: 0; font-size: clamp(1.56rem, 2.2vw, 1.94rem); line-height: 1.25; }
+.work-entry { margin-bottom: 1.2rem; }
+.work-entry p { font-size: 1.0625rem; margin: 3px 0 0; max-width: 58ch; }
+.work summary { cursor: pointer; color: var(--ink-soft); font-size: 1rem; padding-block: 5px; }
+.work summary:hover, .work summary:focus-visible { color: var(--accent); }
+.work details[open] summary { margin-bottom: 1rem; }
+#writings h3 { margin-bottom: 15px; }

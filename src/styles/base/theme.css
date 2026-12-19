@@ -1,35 +1,32 @@
-/* ------------------------------------------------------------------
-   base/theme.css — design tokens, reset, typography, and shared shells
-   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Hina Mincho";
+  src: url("/fonts/hina-mincho.woff") format("woff");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans.woff") format("woff");
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
-
-  /* Primitives */
-  --chalk-50: #f5f5f1;
-  --chalk-100: #e9ebe6;
-  --slate-200: #d1dadf;
-  --ink-900: #163556;
-  --ink-800: #21456a;
-  --ink-700: #315a82;
-  --ink-600: #467096;
-
-  /* Semantic roles */
-  --paper: var(--chalk-100);
-  --paper-raised: rgba(245, 245, 241, 0.78);
-  --ink: var(--ink-900);
-  --ink-body: var(--ink-800);
-  --ink-soft: var(--ink-700);
-  --ink-faint: var(--ink-600);
-  --line: rgba(22, 53, 86, 0.13);
-  --line-strong: rgba(22, 53, 86, 0.28);
-  --selection-bg: rgba(154, 190, 224, 0.36);
-
-  /* Type */
-  --font-display: "Shippori Mincho", "Newsreader Variable", "Iowan Old Style", Georgia, serif;
-  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
-  --font-body: "Ysabeau Office Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-caps: "Ysabeau SC Variable", "Ysabeau Office Variable", system-ui, sans-serif;
+  --paper: #faf5f3;
+  --chalk-50: var(--paper);
+  --paper-raised: #fffaf7;
+  --ink: #242321;
+  --ink-body: var(--ink);
+  --ink-soft: #534e4b;
+  --ink-faint: #68605d;
+  --accent: #194c97;
+  --line: rgb(36 35 33 / 13%);
+  --line-strong: rgb(36 35 33 / 28%);
+  --selection-bg: #dce5f3;
+  --font-display: "Hina Mincho", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-caps: var(--font-body);
+  --font-serif: var(--font-display);
 
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -60,11 +57,10 @@ body {
   background-color: var(--paper);
   color: var(--ink-body);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 1.125rem;
+  line-height: 1.55;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
   position: relative;
   isolation: isolate;
 }
@@ -80,44 +76,6 @@ svg {
   max-width: 100%;
 }
 
-/* Opening-sequence two-tone split chalk/slate paper ground */
-.ground-split {
-  position: fixed;
-  top: -120px;
-  right: 0;
-  bottom: -120px;
-  left: 0;
-  z-index: -2;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--chalk-100) 0%,
-    var(--chalk-100) calc(50% + 260px),
-    var(--slate-200) calc(50% + 260px),
-    #cad4dc 100%
-  );
-}
-
-body:has(.page--reading) .ground-split {
-  background: linear-gradient(
-    90deg,
-    var(--chalk-100) 0%,
-    var(--chalk-100) calc(50% + 410px),
-    var(--slate-200) calc(50% + 410px),
-    #cad4dc 100%
-  );
-}
-
-/* Subtle cotton-paper fiber (document-flow overlay so iOS Safari never detects a fixed edge layer) */
-.paper-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 80;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 h1,
 h2,
 h3 {
@@ -126,6 +84,7 @@ h3 {
   line-height: 1.18;
   color: var(--ink);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 p {
@@ -141,8 +100,8 @@ a {
 }
 
 a:hover {
-  color: #0e2640;
-  text-decoration-color: #0e2640;
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 a:focus-visible,
@@ -225,10 +184,6 @@ summary:focus-visible {
 }
 
 @media (max-width: 920px) {
-  .ground-split {
-    display: none;
-  }
-
   .read-grid {
     grid-template-columns: 1fr;
     gap: 20px;

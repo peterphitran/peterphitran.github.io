@@ -3,31 +3,20 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { galleryChapters } from "../data/gallery";
 import { commonplaceTabs } from "../data/commonplace";
-import pragueSketch from "../assets/prague-sketch.png";
 import "../styles/pages/commonplace/index.css";
+
+// Watercolor margins surround the original photos only on the album index.
+const artwork: Record<string, string> = {
+  california: "california",
+  europe: "europe",
+  japan: "japan",
+  colorado: "colorado",
+};
 ---
 
-<Base
-  title="Commonplace"
-  description="Photos, books, films, shows, albums, and talks kept by Peter Tran."
-  wide
-  hero={{
-    intro: "little bit of this little bit of that",
-    compact: true,
-  }}
->
-  <div class="prague-backdrop" aria-hidden="true">
-    <Image
-      src={pragueSketch}
-      alt=""
-      widths={[600, 900, 1200]}
-      sizes="40vw"
-      format="webp"
-      quality={82}
-      loading="lazy"
-    />
-  </div>
-
+<Base title="Commonplace" sidebar
+  description="Photos, books, films, shows, albums, talks, and podcasts collected by Peter Tran.">
+  <h1>Commonplace</h1>
   <div class="cp-root" data-commonplace-tabs>
     <div class="cp-tabs" role="tablist" aria-label="Commonplace sections">
       {commonplaceTabs.map((tab, idx) => (
@@ -53,20 +42,37 @@ import "../styles/pages/commonplace/index.css";
       aria-labelledby="tab-photos"
       data-panel-id="photos"
     >
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <filter id="watercolor">
+            <feGaussianBlur stdDeviation="1.8" in="SourceGraphic" result="pigment" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.045 0.18" numOctaves="3" result="grain" />
+            <feDisplacementMap in="pigment" in2="grain" scale="32" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
       <div class="album-grid">
         {galleryChapters.map((album, idx) => {
-          const cover = album.photos[0];
+          const cover = album.photos.find((photo) => photo.id === album.coverId) ?? album.photos[0]!;
+          const illustration = artwork[album.id];
           return (
             <a
-              href={`/gallery/${album.id}`}
-              class:list={["album-card", { "album-card--offset": idx % 2 === 1 }]}
+              href={`/gallery/${album.id}/`}
+              class="album-card"
             >
-              <div class="album-cover">
+              <div class="album-cover" data-scene={album.id}>
+                {illustration ? (
+                  <img class="wash" src={`/images/portfolio/${illustration}.webp`} alt=""
+                    loading={idx === 0 ? "eager" : "lazy"} />
+                ) : (
+                  <Image class="wash wash--soft" src={cover.src} alt="" width={640} format="webp" loading="lazy" />
+                )}
                 <Image
+                  class="album-photo"
                   src={cover.src}
                   alt={cover.alt}
                   widths={[400, 720, 1000]}
-                  sizes="(max-width: 720px) 92vw, 360px"
+                  sizes="(max-width: 700px) 42vw, 270px"
                   format="webp"
                   quality={82}
                   loading={idx < 2 ? "eager" : "lazy"}
@@ -151,7 +157,7 @@ import "../styles/pages/commonplace/index.css";
       if (updateHash) {
         const nextHash = targetId === "photos" ? "" : `#${targetId}`;
         if (window.location.hash !== nextHash) {
-          history.replaceState(null, "", `${window.location.pathname}${nextHash}`);
+          history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}${nextHash}`);
         }
       }
     }

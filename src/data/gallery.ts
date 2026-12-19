@@ -54,15 +54,6 @@ import img7556 from "../assets/gallery/img-7556.jpg";
 import img8366 from "../assets/gallery/img-8366.jpg";
 import img8962 from "../assets/gallery/img-8962.jpg";
 
-export interface HeroPair {
-  id: string;
-  caption: string;
-  main: ImageMetadata;
-  mainAlt: string;
-  sub: ImageMetadata;
-  subAlt: string;
-}
-
 export interface GalleryPhoto {
   id: string;
   src: ImageMetadata;
@@ -75,64 +66,15 @@ export interface GalleryChapter {
   id: string;
   title: string;
   period: string;
+  coverId?: string;
   photos: GalleryPhoto[];
 }
-
-export const heroPairs: HeroPair[] = [
-  {
-    id: "california-light",
-    caption: "Marin Headlands & San Francisco",
-    main: dscf0915,
-    mainAlt: "Sunlit Pacific ocean horizon over rocky headland",
-    sub: dscf0973,
-    subAlt: "Sunlight flaring through foliage beside stone columns",
-  },
-  {
-    id: "point-reyes",
-    caption: "Point Reyes & Bay Area",
-    main: dscf0875,
-    mainAlt: "Sweeping California coastline beneath streaked clouds",
-    sub: dscf0937,
-    subAlt: "White blossoms against a clear blue sky",
-  },
-  {
-    id: "alps",
-    caption: "Europe, Spring 2026",
-    main: dscf1227,
-    mainAlt: "Steep alpine cliff rising above a green valley meadow",
-    sub: dscf1167,
-    subAlt: "Riverside town spire reflected beneath soft clouds",
-  },
-  {
-    id: "prague-boston",
-    caption: "Prague & Boston",
-    main: img8962,
-    mainAlt: "Wooden pier on the Vltava at golden hour in Prague",
-    sub: img7556,
-    subAlt: "Weeping willows over the lagoon at Boston Public Garden",
-  },
-  {
-    id: "colorado",
-    caption: "Vail & Rocky Mountains, Colorado",
-    main: img5822,
-    mainAlt: "Mountain trail winding up a sunlit green valley in Vail, Colorado",
-    sub: dsc01336,
-    subAlt: "Two anglers on boulders along a shaded mountain stream",
-  },
-  {
-    id: "japan",
-    caption: "Japan, Winter 2025",
-    main: dscf0242,
-    mainAlt: "Autumn leaves carpeting a quiet rain-damp park path in Tokyo",
-    sub: dscf0754,
-    subAlt: "Pale pink lotus rising above dark lily pads",
-  },
-];
 
 export const galleryChapters: GalleryChapter[] = [
   {
     id: "california",
     title: "California",
+    coverId: "dscf0875",
     period: "Spring 2026 & Winter 2023",
     photos: [
       { id: "dscf0915", src: dscf0915, alt: "Pacific ocean horizon from a grassy headland", location: "Marin Headlands, California", trip: "California" },
@@ -169,6 +111,7 @@ export const galleryChapters: GalleryChapter[] = [
   {
     id: "japan",
     title: "Japan",
+    coverId: "dscf0242",
     period: "Winter 2025",
     photos: [
       { id: "dscf0659", src: dscf0659, alt: "Vermilion torii gates glowing along a narrow corridor", location: "Kyoto, Japan", trip: "Japan" },
@@ -213,6 +156,7 @@ export const galleryChapters: GalleryChapter[] = [
   {
     id: "coast-2023",
     title: "Coast",
+    coverId: "dsc00051",
     period: "Summer 2023",
     photos: [
       { id: "dsc00044", src: dsc00044, alt: "Low silver clouds reflecting over wet shoreline sand", location: "Coast, Summer 2023", trip: "Coast" },

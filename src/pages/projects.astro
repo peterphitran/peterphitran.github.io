@@ -1,98 +1,97 @@
 ---
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import { visibleProjects, websiteProjects } from "../data/projects";
-import impressionSketch from "../assets/impression-sketch.png";
+import { getCollection } from "astro:content";
+import { featuredProjects, visibleProjects, websiteProjects } from "../data/projects";
 import "../styles/pages/projects/index.css";
+
+const posts = (await getCollection("blog"))
+  .filter((post) => !post.data.hidden)
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+
+
+const highlights = [
+  ...featuredProjects.slice(0, 1),
+  {
+    name: "Beyond the Frame",
+    summary: "Travel photographs that continue into watercolor and ink.",
+    href: "/commonplace/",
+    kind: "creative",
+  },
+  ...featuredProjects.slice(1),
+];
 ---
 
-<Base
-  title="Projects"
-  description="Full archive of past and current projects by Peter Tran."
-  hero={{
-    intro: "Selected current and past projects in more detail.",
-    compact: true,
-  }}
-  backHref="/about/"
->
-  <div class="impression-backdrop" aria-hidden="true">
-    <Image
-      src={impressionSketch}
-      alt=""
-      widths={[900, 1400, 1920]}
-      sizes="40vw"
-      format="webp"
-      quality={82}
-      loading="lazy"
-    />
-  </div>
-
-  <div class="read-grid">
-    <div class="read-grid__main">
-      <section class="projects-archive" aria-label="Project archive">
-        <ol class="archive-list" role="list">
-          {visibleProjects.map((project) => (
-            <li class="archive-item">
-              <h2>
-                {project.href ? (
-                  <a
-                    href={project.href}
-                    target={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "_blank" : undefined}
-                    rel={project.href.startsWith("http") || project.href.endsWith(".pdf") ? "noreferrer" : undefined}
-                  >
-                    {project.name}
-                  </a>
-                ) : (
-                  project.name
-                )}
-              </h2>
-              <p>{project.detail}</p>
-            </li>
-          ))}
-        </ol>
-
-        <div class="websites-section">
-          <details class="websites-dropdown">
-            <summary class="websites-dropdown__summary">
-              <span class="websites-dropdown__row">
-                <span class="websites-dropdown__title">Websites</span>
-                <svg
-                  class="websites-dropdown__chevron"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M4.25 2.5L7.75 6L4.25 9.5"
-                    stroke="currentColor"
-                    stroke-width="1.35"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </span>
-              <span class="websites-dropdown__hint">
-                Client and organization web development.
-              </span>
-            </summary>
-
-            <ul class="websites-sublist" role="list">
-              {websiteProjects.map((site) => (
-                <li>
-                  <h3>
-                    <a href={site.href} target="_blank" rel="noreferrer">
-                      {site.name}
-                    </a>
-                  </h3>
-                  <p>{site.description}</p>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      </section>
+<Base title="Work" description="Peter Tran’s technical and creative projects and writing." sidebar>
+  <div class="work" data-work>
+    <div class="work-heading">
+      <h1>Work</h1>
+      <div class="work-filters" role="group" aria-label="Filter projects and writing">
+        {["All", "Technical", "Creative"].map((label) => (
+          <button type="button" data-filter={label.toLowerCase()} aria-pressed={label === "All" ? "true" : "false"}>
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
+    <section id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      {highlights.map((project) => (
+        <div class="work-entry" data-kind={"kind" in project ? project.kind : "technical"}>
+          <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
+          <p>{project.summary}</p>
+        </div>
+      ))}
+      {visibleProjects.length > 0 && (
+        <details data-kind="technical">
+          <summary>Full project archive</summary>
+          {visibleProjects.map((project) => (
+            <div class="work-entry">
+              <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
+              <p>{project.detail}</p>
+            </div>
+          ))}
+        </details>
+      )}
+      <details data-kind="creative">
+        <summary>Websites</summary>
+        {websiteProjects.map((site) => (
+          <div class="work-entry">
+            <h3><a href={site.href}>{site.name}</a></h3>
+            <p>{site.description}</p>
+          </div>
+        ))}
+      </details>
+    </section>
+    <section id="writings" aria-labelledby="writing-heading">
+      <h2 id="writing-heading">Writing</h2>
+      {posts.map((post) => (
+        <h3 data-kind={post.data.kind}>
+          <a href={`/blog/${post.slug}/`}>{post.data.title.replaceAll("`", "")}</a>
+        </h3>
+      ))}
+    </section>
   </div>
 </Base>
+
+<script>
+  function initWork() {
+    const root = document.querySelector<HTMLElement>("[data-work]");
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "true";
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const entries = root.querySelectorAll<HTMLElement>("[data-kind]");
+    const writing = root.querySelector<HTMLElement>("#writings")!;
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        entries.forEach((item) => {
+          item.hidden = filter !== "all" && item.dataset.kind !== filter;
+        });
+        writing.hidden = !writing.querySelector("[data-kind]:not([hidden])");
+      });
+    });
+  }
+  initWork();
+  document.addEventListener("astro:page-load", initWork);
+</script>

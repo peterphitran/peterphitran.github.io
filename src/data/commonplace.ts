@@ -7,7 +7,7 @@ export interface CommonplaceEntry {
 }
 
 export interface CommonplaceTab {
-  id: "photos" | "books" | "films" | "shows" | "albums" | "talks";
+  id: "photos" | "books" | "films" | "shows" | "albums" | "talks" | "podcasts";
   label: string;
   placeholder: string;
   entries?: CommonplaceEntry[];
@@ -16,37 +16,43 @@ export interface CommonplaceTab {
 export const commonplaceTabs: CommonplaceTab[] = [
   {
     id: "photos",
-    label: "photos",
+    label: "Photos",
     placeholder: "",
   },
   {
     id: "books",
-    label: "books",
+    label: "Books",
     placeholder: "Shelf in progress. Books worth rereading will live here.",
     entries: [],
   },
   {
     id: "films",
-    label: "films",
+    label: "Films",
     placeholder: "Shelf in progress. Favorite films and frames will live here.",
     entries: [],
   },
   {
     id: "shows",
-    label: "shows",
+    label: "Shows",
     placeholder: "Shelf in progress. Series and episodes worth revisiting will live here.",
     entries: [],
   },
   {
     id: "albums",
-    label: "albums",
+    label: "Albums",
     placeholder: "Shelf in progress. Albums on heavy rotation will live here.",
     entries: [],
   },
   {
     id: "talks",
-    label: "talks & podcasts",
-    placeholder: "Shelf in progress. Lectures, interviews, and podcasts will live here.",
+    label: "Talks",
+    placeholder: "Shelf in progress. Lectures and interviews will live here.",
+    entries: [],
+  },
+  {
+    id: "podcasts",
+    label: "Podcasts",
+    placeholder: "Shelf in progress. Podcast episodes will live here.",
     entries: [],
   },
 ];

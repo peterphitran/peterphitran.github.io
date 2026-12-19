@@ -1,31 +1,19 @@
 ---
 import "../styles/components/site-nav.css";
 
-interface Props {
-  showHome?: boolean;
-}
-
-const { showHome = false } = Astro.props;
-const path = Astro.url.pathname;
 const links = [
-  ...(showHome ? [{ label: "home", href: "/" }] : []),
-  { label: "about", href: "/about/" },
-  { label: "commonplace", href: "/commonplace/" },
+  { label: "About Me", href: "/about/" },
+  { label: "Work", href: "/projects/" },
+  { label: "Commonplace", href: "/commonplace/" },
 ];
-
-const current = (href: string) => {
-  if (href === "/") return path === "/" ? "page" : undefined;
-  const base = href.endsWith("/") ? href.slice(0, -1) : href;
-  return path === base || path === href || path.startsWith(`${base}/`) ? "page" : undefined;
-};
+const current = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
-<header class="portfolio-nav">
-  <div class="portfolio-nav__inner">
-    <nav class="portfolio-nav__links" aria-label="Primary navigation">
-      {links.map((link) => (
-        <a href={link.href} aria-current={current(link.href)}>{link.label}</a>
-      ))}
-    </nav>
-  </div>
-</header>
+<aside class="portfolio-nav">
+  <a class="portfolio-brand" href="/" aria-label="Peter Tran, home">Peter Tran</a>
+  <nav aria-label="Primary navigation">
+    {links.map(({ href, label }) => (
+      <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
+    ))}
+  </nav>
+</aside>
