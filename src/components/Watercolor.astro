@@ -1,0 +1,95 @@
+---
+import "../styles/components/disclosure.css";
+---
+
+<paper-wash aria-hidden="true" transition:persist="paper-wash">
+  <canvas></canvas>
+</paper-wash>
+
+<style>
+  :global(body:has(paper-wash)) { isolation: isolate; }
+  paper-wash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.4;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  @media print {
+    paper-wash { display: none; }
+  }
+</style>
+
+<script>
+  import { createWash } from "../scripts/watercolor.js";
+
+  class PaperWash extends HTMLElement {
+    private stop?: () => void;
+    private renderer?: ReturnType<typeof createWash>;
+    private elapsed = 0;
+    private viewport = "";
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas");
+      const ctx = canvas?.getContext("2d", { alpha: false });
+      if (!canvas || !ctx) return;
+
+      // Astro may reconnect this same element during a page transition.
+      const wash = this.renderer ??= createWash(canvas, ctx);
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      let frame = 0;
+      let last = 0;
+      let elapsed = this.elapsed;
+      let timer = 0;
+
+      function tick(now: number) {
+        if (!last) last = now;
+        if (now - last >= 39) {
+          elapsed += Math.min(now - last, 150) / 1000;
+          wash.draw(elapsed);
+          last = now;
+        }
+        frame = requestAnimationFrame(tick);
+      }
+
+      function sync() {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (!motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+      }
+
+      const paint = () => {
+        const viewport = innerWidth + "x" + innerHeight;
+        if (this.viewport === viewport) return;
+        this.viewport = viewport;
+        wash.resize(innerWidth, innerHeight);
+        wash.draw(elapsed);
+      };
+
+      function resize() {
+        clearTimeout(timer);
+        timer = window.setTimeout(paint, 160);
+      }
+
+      document.addEventListener("visibilitychange", sync);
+      motion.addEventListener("change", sync);
+      window.addEventListener("resize", resize);
+      paint();
+      sync();
+
+      this.stop = () => {
+        this.elapsed = elapsed;
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange", sync);
+        motion.removeEventListener("change", sync);
+        window.removeEventListener("resize", resize);
+      };
+    }
+
+    disconnectedCallback() { this.stop?.(); }
+  }
+
+  customElements.define("paper-wash", PaperWash);
+</script>

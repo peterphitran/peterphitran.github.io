@@ -4,7 +4,7 @@ export interface ProjectItem {
   detail: string;
   stack?: string;
   href?: string;
-  featured?: boolean;
+  cover?: string;
   hidden?: boolean;
 }
 
@@ -23,37 +23,36 @@ export const projects: ProjectItem[] = [
       "Decoupled graph alignment framework that trains a pure-topology good-view Structural JEPA without negative edge sampling and aligns it to frozen text encoders via one closed-form semi-orthogonal projection Q, with signed predictors for heterophilic graphs.",
     stack: "Python, PyTorch, PyG, SciPy",
     href: "/blog/platonic-graph-jepa/",
-    featured: true,
     hidden: true,
   },
   {
     name: "Aegis",
+    cover: "/images/portfolio/aegis.webp",
     summary:
-      "Testing how robots respond to misleading visual instructions.",
+      "Can a sign in the room override a robot’s instructions?",
     detail:
       "Post-trained Ministral-3-8B with reinforcement learning to detect physical prompt injections, visual hazards, and tampered camera feeds on embodied robot pipelines.",
     stack: "PyTorch, LoRA, Modal, Halo",
     href: "/projects/aegis-vlm",
-    featured: true,
-  },
-  {
-    name: "Invaris",
-    summary:
-      "Choosing which tests to run when a coding agent changes a file.",
-    detail:
-      "Local verification gateway that takes test, lint, coverage, and mutation-testing orchestration out of coding agents' reasoning loops, keeping raw logs on disk and returning compact structured verdicts.",
-    stack: "Python, Git, SQLite, MCP",
-    href: "/projects/invaris/",
-    featured: true,
   },
   {
     name: "Hiumathy",
-    summary: "Discord bot for UTA SASE built with TypeScript and Bun.",
+    cover: "/images/portfolio/hiumathy.webp",
+    summary: "A Discord bot for UTA SASE, built with TypeScript and Bun.",
     detail:
       "Community automation and officer workflow Discord bot for UTA SASE, built on Bun and discord.js with modular commands and typed persistence.",
     stack: "TypeScript, Bun, discord.js",
     href: "https://github.com/utasase/Hiumathy",
-    featured: true,
+  },
+  {
+    name: "Invaris",
+    cover: "/images/portfolio/invaris.webp",
+    summary:
+      "Which tests need to run after a coding agent changes a file?",
+    detail:
+      "Local verification gateway that takes test, lint, coverage, and mutation-testing orchestration out of coding agents' reasoning loops, keeping raw logs on disk and returning compact structured verdicts.",
+    stack: "Python, Git, SQLite, MCP",
+    href: "/projects/invaris/",
   },
   {
     name: "AccelServe",
@@ -61,7 +60,6 @@ export const projects: ProjectItem[] = [
     detail:
       "Inference serving gateway and scheduler evaluating admission control, prefill budgets, and tail latency under bursty multi-GPU LLM workloads.",
     stack: "Python, vLLM, FastAPI, SQLite",
-    featured: true,
     hidden: true,
   },
   {
@@ -70,7 +68,6 @@ export const projects: ProjectItem[] = [
     detail:
       "Directory and navigation ring connecting personal sites built by UT Arlington computer science students and alumni.",
     stack: "Rust, Axum, Tokio",
-    featured: true,
     hidden: true,
   },
   {
@@ -80,7 +77,6 @@ export const projects: ProjectItem[] = [
       "Personal command-line security testing lab for profiling LLM endpoints, running evaluation suites, comparing findings, and storing results in local SQLite.",
     stack: "Python, Pydantic, httpx, SQLite",
     href: "/pdf/asclepius-design-report.pdf",
-    featured: true,
   },
   {
     name: "Fluorescence Microscopy Bench",
@@ -141,7 +137,6 @@ export const projects: ProjectItem[] = [
 ];
 
 export const visibleProjects = projects.filter((p) => !p.hidden);
-export const featuredProjects = visibleProjects.filter((p) => p.featured).slice(0, 5);
 
 export const websiteProjects: WebsiteItem[] = [
   {

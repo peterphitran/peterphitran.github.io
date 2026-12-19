@@ -12,14 +12,14 @@
 
 :root {
   color-scheme: light;
-  --paper: #faf5f3;
+  --paper: #fcf9f3;
   --chalk-50: var(--paper);
   --paper-raised: #fffaf7;
-  --ink: #242321;
+  --ink: #222624;
   --ink-body: var(--ink);
-  --ink-soft: #534e4b;
+  --ink-soft: #484744;
   --ink-faint: #68605d;
-  --accent: #194c97;
+  --accent: #214f83;
   --line: rgb(36 35 33 / 13%);
   --line-strong: rgb(36 35 33 / 28%);
   --selection-bg: #dce5f3;
@@ -64,6 +64,8 @@ body {
   position: relative;
   isolation: isolate;
 }
+
+html:has(.landing) { --paper: #faf5f3; }
 
 ::selection {
   background: var(--selection-bg);

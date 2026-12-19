@@ -1,4 +1,5 @@
 ---
+import Watercolor from "../../components/Watercolor.astro";
 import SocialImage from "../../components/SocialImage.astro";
 import { ClientRouter } from "astro:transitions";
 import wikicsData from "../../data/wikics-alignment.json";
@@ -36,6 +37,7 @@ const so128Json = JSON.stringify(so128Data);
   </head>
 
   <body class="pgj-body">
+    <Watercolor />
     <div class="pgj-top-fade" aria-hidden="true"></div>
 
     <nav class="pgj-toc" id="pgj-toc" aria-label="Table of contents">

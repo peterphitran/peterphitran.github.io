@@ -1,40 +1,70 @@
-.work-heading, .work-filters {
+.work-heading, .work-filters, .projects-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px clamp(28px, 4vw, 60px);
+  gap: 8px 42px;
 }
-.work-filters { gap: 8px 26px; }
-.work h2 {
-  font-size: 1.56rem;
-  color: var(--accent);
-  margin: 1.35em 0 0.72em;
-}
-.work h3 { margin: 0; font-size: clamp(1.56rem, 2.2vw, 1.94rem); line-height: 1.25; }
-.work-entry { margin-bottom: 1.2rem; }
-.work-entry p { font-size: 1.0625rem; margin: 3px 0 0; max-width: 58ch; }
-.work summary { cursor: pointer; color: var(--ink-soft); font-size: 1rem; padding-block: 5px; }
+.work-filters { column-gap: 26px; }
+.projects-heading { justify-content: space-between; margin: 27px 0 15px; }
+.work h2 { font-size: 1.56rem; color: var(--accent); margin: 0; }
+.work h3 { margin: 0; font-size: clamp(22px, 1.9vw, 27px); line-height: 1.25; text-wrap: pretty; }
+.work-entry { margin-bottom: 26px; }
+.work-entry p { font: 400 16px/1.46 var(--font-body); color: var(--ink-soft); margin: 6px 0 0; max-width: 64ch; }
+.work summary { cursor: pointer; color: var(--ink-soft); font: 23px var(--font-display); padding-block: 5px; }
 .work summary:hover, .work summary:focus-visible { color: var(--accent); }
 .work details[open] summary { margin-bottom: 1rem; }
-#writings h3 { margin-bottom: 15px; }
+#writings h2 { margin: 1.27em 0 .52em; }
+#writings h3 { font-size: clamp(21px, 1.83vw, 26px); margin-bottom: 11px; }
+.all-technical { color: var(--accent); font-size: 14px; padding-block: 5px; margin-block: -5px; }
+.work .all-technical:hover { text-decoration: underline; }
 
-/* Each project has a single heading and link in every view. */
-.work:not([data-view="technical"]) .project-detail,
-.work[data-view="technical"] .project-summary,
+/* Reuse each entry across views. With scripts off, the full list stays accessible. */
+.work:not([data-view]) .work-filters,
+.work:not([data-view="preview"]) :is(.project-cover, .project-summary, .all-technical),
+.work[data-view="preview"] :is(.project-detail, [data-preview="no"]),
+.work[data-view="preview"] #projects [data-kind="creative"],
 .work[data-view="technical"] [data-kind="creative"],
 .work[data-view="creative"] [data-kind="technical"],
-.work[data-view="all"] [data-highlight="no"],
-.work:not([data-view="all"]) .all-technical,
 .work[data-view="technical"] #writings:not(:has([data-kind="technical"])),
 .work[data-view="creative"] #writings:not(:has([data-kind="creative"])),
-#writings:not(:has([data-kind])) {
-  display: none;
-}
+#writings:not(:has([data-kind])) { display: none; }
 
-.all-technical {
-  display: inline-block;
-  color: var(--accent);
-  font-size: 1rem;
-  padding-block: 5px;
+.work[data-view="preview"] .project-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 23px);
 }
-.all-technical:hover { text-decoration: underline; }
+.work[data-view="preview"] .work-entry { position: relative; margin: 0; }
+.work[data-view="preview"] .work-entry a::after { content: ""; position: absolute; inset: 0; }
+.work[data-view="preview"] .work-entry h3 { margin-top: 10px; font-size: clamp(21px, 1.94vw, 27px); line-height: 1.2; }
+.work .project-summary { margin-top: 5px; font-size: clamp(14px, 1.08vw, 16px); line-height: 1.44; }
+.project-cover { overflow: hidden; }
+.project-cover img { width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-cover img { transition: transform 450ms ease; }
+  .work-entry:is(:hover, :focus-within) img { transform: scale(1.045); }
+}
+@media (max-width: 1000px) {
+  .work-heading { column-gap: 24px; }
+  .work-filters { column-gap: 17px; }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .work[data-view="preview"] .project-list { gap: 12px; }
+  .work[data-view="preview"] .work-entry h3 { font-size: 19px; }
+  .work .project-summary { font-size: 13px; }
+}
+@media (max-width: 700px) {
+  .work-heading { column-gap: 20px; }
+  .work-filters { column-gap: 15px; }
+  .projects-heading { margin: 21px 0 13px; }
+  .work[data-view="preview"] .project-list { grid-template-columns: 1fr; gap: 17px; }
+  .work[data-view="preview"] .work-entry[data-preview="yes"] { display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 13px; }
+  .work[data-view="preview"] .work-entry h3 { margin: 0; font-size: 21px; }
+}
+@media (max-width: 380px) {
+  .work-heading { column-gap: 12px; }
+  .work-filters { column-gap: 11px; }
+  .work-filters button { font-size: 13px; }
+  .work-heading h1 { font-size: 33px; }
+  .work .project-summary { font-size: 12px; }
+}

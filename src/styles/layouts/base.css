@@ -56,11 +56,11 @@
 
 .page--sidebar {
   display: grid;
-  grid-template-columns: 32% minmax(0, 1fr);
+  grid-template-columns: 24% minmax(0, 1fr);
   column-gap: 5%;
   align-items: start;
-  width: min(80%, 1120px);
-  padding-top: clamp(60px, 12vh, 146px);
+  width: min(84%, 1170px);
+  padding-top: clamp(42px, 8.8vh, 106px);
 }
 
 .page--sidebar h1 { margin: 0; font-size: 3.25rem; }
@@ -79,11 +79,11 @@
   box-shadow: 0 1px var(--accent);
 }
 
-@media (max-width: 960px) {
-  .page--sidebar { width: 86%; grid-template-columns: 30% minmax(0, 1fr); }
+@media (max-width: 1100px) {
+  .page--sidebar { width: 89%; column-gap: 4%; grid-template-columns: 22% minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
-  .page--sidebar { display: block; padding-block: 38px 56px; }
-  .page--sidebar h1 { font-size: 2.6875rem; }
+  .page--sidebar { display: block; padding-block: 27px 46px; }
+  .page--sidebar h1 { font-size: 2.25rem; }
   .page--sidebar button { font-size: 0.94rem; }
 }

@@ -1,26 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { getCollection } from "astro:content";
-import { featuredProjects, visibleProjects, websiteProjects } from "../data/projects";
+import { visibleProjects, websiteProjects } from "../data/projects";
 import "../styles/pages/projects/index.css";
 
 const posts = (await getCollection("blog"))
   .filter((post) => !post.data.hidden)
   .sort((a, b) => b.data.date.localeCompare(a.data.date));
-
-const projects = visibleProjects.map((project) => ({
-  ...project,
-  kind: "technical",
-  highlight: featuredProjects.includes(project),
-}));
-projects.splice(1, 0, {
-  name: "Beyond the Frame",
-  summary: "Travel photographs that continue into watercolor and ink.",
-  detail: "",
-  href: "/commonplace/",
-  kind: "creative",
-  highlight: true,
-});
 ---
 
 <Base title="Work" description="Peter Tran’s technical and creative projects and writing." sidebar>
@@ -28,27 +14,38 @@ projects.splice(1, 0, {
     <div class="work-heading">
       <h1>Work</h1>
       <div class="work-filters" role="group" aria-label="Filter projects and writing">
-        {["All", "Technical", "Creative"].map((label) => (
-          <button type="button" id={label.toLowerCase()} data-filter={label.toLowerCase()} aria-pressed={label === "All" ? "true" : "false"}>
+        {["Preview", "Technical", "Creative"].map((label) => (
+          <button type="button" id={label.toLowerCase()} data-filter={label.toLowerCase()} aria-pressed={label === "Preview" ? "true" : "false"}>
             {label}
           </button>
         ))}
       </div>
     </div>
     <section id="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Projects</h2>
-      {projects.map((project) => (
-        <div class="work-entry" data-kind={project.kind} data-highlight={project.highlight ? "yes" : "no"}>
-          <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
-          <p class="project-summary">{project.summary}</p>
-          {project.detail && <p class="project-detail">{project.detail}</p>}
-        </div>
-      ))}
-      {visibleProjects.length > featuredProjects.length && (
-        <a class="all-technical" href="#technical" aria-label="View more technical projects" data-astro-reload>
-          View more
-        </a>
-      )}
+      <div class="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <a class="all-technical" href="#technical" aria-label="View more technical projects">View more</a>
+      </div>
+      <div class="project-list" data-kind="technical">
+        {visibleProjects.map((project) => (
+          <article class="work-entry" data-preview={project.cover ? "yes" : "no"}>
+            {project.cover && (
+              <div class="project-cover">
+                <img src={project.cover} alt="" width="744" height="492" />
+              </div>
+            )}
+            <div>
+              <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
+              <p class="project-summary">{project.summary}</p>
+              <p class="project-detail">{project.detail || project.summary}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="work-entry" data-kind="creative">
+        <h3><a href="/commonplace/">Beyond the Frame</a></h3>
+        <p>Travel photographs that continue into watercolor and ink.</p>
+      </div>
       <details data-kind="creative">
         <summary>Websites</summary>
         {websiteProjects.map((site) => (
@@ -61,8 +58,8 @@ projects.splice(1, 0, {
     </section>
     <section id="writings" aria-labelledby="writing-heading">
       <h2 id="writing-heading">Writing</h2>
-      {posts.map((post) => (
-        <h3 data-kind={post.data.kind}>
+      {posts.map((post, index) => (
+        <h3 data-kind={post.data.kind} data-preview={index < 3 ? "yes" : "no"}>
           <a href={`/blog/${post.slug}/`}>{post.data.title.replaceAll("`", "")}</a>
         </h3>
       ))}
@@ -86,16 +83,23 @@ projects.splice(1, 0, {
 
     function fromHash() {
       const filter = location.hash.slice(1);
-      select(filter === "technical" || filter === "creative" ? filter : "all");
+      select(filter === "technical" || filter === "creative" ? filter : "preview");
     }
 
+    function show(filter: string) {
+      const hash = filter === "preview" ? "" : "#" + filter;
+      history.replaceState(history.state, "", location.pathname + location.search + hash);
+      select(filter);
+    }
+
+    root.querySelector<HTMLAnchorElement>(".all-technical")?.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show("technical");
+      root.querySelector<HTMLButtonElement>("#technical")?.focus();
+    });
     buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const filter = button.dataset.filter!;
-        const hash = filter === "all" ? "" : "#" + filter;
-        history.replaceState(history.state, "", location.pathname + location.search + hash);
-        select(filter);
-      });
+      button.addEventListener("click", () => show(button.dataset.filter!));
     });
     fromHash();
     window.addEventListener("hashchange", fromHash);
