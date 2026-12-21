@@ -7,40 +7,77 @@
   margin: 28px 0 45px;
 }
 
-.album-grid { display: grid; gap: clamp(42px, 6vw, 72px); }
+.album-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(42px, 6vw, 72px); }
 .album-card { text-align: center; }
+/* Center and width of the inset in each source painting, in source pixels.
+   Align each painted horizon independently of the photograph's crop. */
+.album-cover[data-scene="california"] {
+  --center: 344; --width: 738; --height: 390; --opening: 258;
+  --horizon: 51%;
+  --crop: 50% 75%;
+}
+.album-cover[data-scene="europe"] {
+  --center: 368; --width: 740; --height: 391; --opening: 261;
+  --horizon: 54.5%;
+}
+.album-cover[data-scene="japan"] {
+  --center: 591; --width: 1180; --height: 527; --opening: 474;
+  --horizon: 53%;
+  --crop: 50% 64%;
+}
+.album-cover[data-scene="colorado"] {
+  --center: 345; --width: 738; --height: 391; --opening: 259;
+  --horizon: 48%;
+}
+.album-cover[data-scene="boston-chicago"] {
+  --center: 575; --width: 1150; --height: 605; --opening: 439;
+  --horizon: 52%;
+}
+.album-cover[data-scene="coast-2023"] {
+  --center: 575; --width: 1150; --height: 605; --opening: 433;
+  --horizon: 50.5%;
+  --crop: 50% 67%;
+}
 .album-cover {
   position: relative;
-  aspect-ratio: 740 / 390;
-  isolation: isolate;
-}
-
-.wash, .album-photo {
-  position: absolute;
   width: 100%;
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
+  aspect-ratio: 2;
+  overflow: hidden;
 }
-
-.wash {
-  z-index: -1;
+.album-art {
+  position: absolute;
+  inset: 2% 0;
   mix-blend-mode: multiply;
-  mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 14% 86%, transparent),
+    linear-gradient(to bottom, transparent, black 9% 91%, transparent);
+  mask-composite: intersect;
+}
+.wash {
+  position: absolute;
+  max-width: none;
+  height: calc(75% * var(--height) / var(--opening));
+  width: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(calc(-100% * var(--center) / var(--width)), calc(-1 * var(--horizon)));
+  filter: brightness(1.05);
+  mask-image: linear-gradient(to bottom, transparent, black 10% 90%, transparent),
+    linear-gradient(to right, transparent, black 8% 92%, transparent);
+  mask-composite: intersect;
 }
 .album-photo {
-  width: 35.4%;
+  position: absolute;
   height: 96%;
+  width: auto;
+  aspect-ratio: 3 / 4;
+  inset: 0;
   margin: auto;
-  transition: transform 350ms var(--ease-out);
+  object-fit: cover;
+  object-position: var(--crop, center);
 }
-.album-cover[data-scene="california"] .album-photo,
-.album-cover[data-scene="colorado"] .album-photo { left: -6.8%; }
-.album-cover[data-scene="japan"] { aspect-ratio: 1180 / 527; }
-.album-cover[data-scene="japan"] .album-photo { width: 40%; height: 96%; object-position: center 64%; }
-.album-cover[data-scene="boston-chicago"] .wash { height: 95%; object-fit: fill; }
-.album-cover[data-scene="boston-chicago"] .album-photo { width: 38%; }
-.album-cover[data-scene="coast-2023"] .album-photo { width: 37.5%; height: 96.5%; object-position: center 70%; }
+@media (max-width: 700px) {
+  .album-cover { min-height: min(60vw, 235px); }
+}
 .album-meta h2, .cp-item h2 {
   font-size: clamp(1.56rem, 2.2vw, 1.94rem);
   line-height: 1.25;
@@ -54,7 +91,8 @@
 .cp-item__creator, .cp-item .meta { color: var(--ink-soft); margin-right: 10px; }
 .cp-item__note { margin: 4px 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .album-card:hover .album-photo { transform: scale(1.025); }
+  .album-art, .album-photo { transition: transform 350ms var(--ease-out); }
+  .album-card:is(:hover, :focus-visible) :is(.album-art, .album-photo) { transform: scale(1.015); }
 }
 @media (max-width: 700px) {
   .cp-tabs { justify-content: flex-start; margin: 20px 0 36px; }
