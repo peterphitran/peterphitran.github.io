@@ -3,11 +3,11 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 20px;
-  margin: 28px 0 45px;
+  gap: 8px 12px;
+  margin: 21px 0 30px;
 }
 
-.album-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(42px, 6vw, 72px); }
+.album-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 38px; }
 .album-card { text-align: center; }
 /* Center and width of the inset in each source painting, in source pixels.
    Align each painted horizon independently of the photograph's crop. */
@@ -78,14 +78,15 @@
 @media (max-width: 700px) {
   .album-cover { min-height: min(60vw, 235px); }
 }
-.album-meta h2, .cp-item h2 {
+.album-meta h2 { font-size: 23px; line-height: 1.25; margin: 10px 0 1px; color: inherit; }
+.cp-item h2 {
   font-size: clamp(1.56rem, 2.2vw, 1.94rem);
   line-height: 1.25;
   margin: 15px 0 0;
   color: inherit;
 }
-.album-meta .meta { letter-spacing: 0.015em; }
-.cp-empty { color: var(--ink-faint); font-size: 1.0625rem; }
+.album-meta .meta { letter-spacing: 0.015em; font-size: 13px; }
+.cp-empty { color: var(--ink-faint); font-size: 15px; }
 .cp-list { list-style: none; padding: 0; }
 .cp-item { margin-bottom: 26px; }
 .cp-item__creator, .cp-item .meta { color: var(--ink-soft); margin-right: 10px; }
@@ -95,6 +96,9 @@
   .album-card:is(:hover, :focus-visible) :is(.album-art, .album-photo) { transform: scale(1.015); }
 }
 @media (max-width: 700px) {
-  .cp-tabs { justify-content: flex-start; margin: 20px 0 36px; }
-  .album-meta .meta { font-size: 0.8rem; }
+  .cp-tabs { justify-content: flex-start; }
+}
+@media (max-width: 485px) {
+  .cp-tabs { max-width: 300px; gap: 6px 19px; margin: 16px 0 23px; }
+  .cp-tabs .cp-tab { font-size: 14px; }
 }

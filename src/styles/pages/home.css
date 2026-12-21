@@ -1,19 +1,15 @@
 .home-stage {
-  width: min(100%, 1360px);
+  width: min(540px, 87%);
   min-height: 100svh;
   margin-inline: auto;
   display: grid;
   grid-template-columns: 54% 46%;
   align-items: center;
-  padding-block: 5%;
-}
-
-.home-intro {
-  padding: 0 0 1% 28%;
+  padding-block: 28px 70px;
 }
 
 .home-intro h1 {
-  font-size: clamp(2.35rem, 5.63vw, 4.76rem);
+  font-size: clamp(39px, 4vw, 51px);
   letter-spacing: 0.0104em;
   line-height: 1.15;
   white-space: nowrap;
@@ -24,33 +20,28 @@
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  margin-top: clamp(22px, 3.6vw, 45px);
-  font-size: clamp(1rem, 1.8vw, 1.4375rem);
-  line-height: 2;
+  margin-top: 15px;
+  font-size: 16px;
+  line-height: 1.95;
 }
 
-.home-intro a {
-  text-decoration: none;
-}
+.home-intro a { text-decoration: none; }
 
 .nautilus {
-  width: 69.6%;
+  width: 100%;
   height: auto;
+  mix-blend-mode: multiply;
+  filter: brightness(1.06);
   mask-image: linear-gradient(to right, transparent, black 3% 97%, transparent);
 }
 
 @media (max-width: 700px) {
   .home-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     justify-items: center;
     align-content: center;
-    gap: 32px;
-    padding-block: 30px;
+    gap: 12px;
   }
-
-  .home-intro { padding: 0; text-align: center; }
-  .home-intro h1 { font-size: clamp(2.375rem, 11.04vw, 3.375rem); }
-  .home-intro nav { flex-direction: row; justify-content: center; gap: 24px; margin-top: 21px; }
-  .home-intro a { padding-block: 6px; }
-  .nautilus { grid-row: 1; width: min(58vw, 260px); }
+  .home-intro h1 { font-size: clamp(30px, 8.5vw, 43px); }
+  .home-intro nav { font-size: 15px; }
 }

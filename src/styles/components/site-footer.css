@@ -1,7 +1,7 @@
 .site-footer {
-  margin-top: clamp(52px, 10vh, 108px);
+  margin-top: 36px;
   color: var(--ink-soft);
-  font-size: 0.94rem;
+  font-size: 14px;
 }
 .site-footer__nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .site-footer a { color: inherit; display: inline-block; padding-block: 5px; }

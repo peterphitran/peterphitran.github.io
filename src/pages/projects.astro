@@ -4,6 +4,9 @@ import { getCollection } from "astro:content";
 import { visibleProjects, websiteProjects } from "../data/projects";
 import "../styles/pages/projects/index.css";
 
+const postDate = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", timeZone: "UTC",
+});
 const posts = (await getCollection("blog"))
   .filter((post) => !post.data.hidden)
   .sort((a, b) => b.data.date.localeCompare(a.data.date));
@@ -61,6 +64,7 @@ const posts = (await getCollection("blog"))
       {posts.map((post, index) => (
         <h3 data-kind={post.data.kind} data-preview={index < 3 ? "yes" : "no"}>
           <a href={`/blog/${post.slug}/`}>{post.data.title.replaceAll("`", "")}</a>
+          <time datetime={post.data.date}>{postDate.format(new Date(post.data.date))}</time>
         </h3>
       ))}
     </section>

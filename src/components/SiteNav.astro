@@ -16,4 +16,10 @@ const current = Astro.url.pathname.replace(/\/?$/, "/");
       <a href={href} aria-current={current === href ? "page" : undefined}>{label}</a>
     ))}
   </nav>
+  {current !== "/about/" && (
+    <div class="portfolio-contacts">
+      <a href="mailto:ptran.tech@outlook.com">Email</a>
+      <a href="https://github.com/peterphitran" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  )}
 </aside>
