@@ -14,8 +14,8 @@ const posts = (await getCollection("blog"))
 
 <Base title="Work" description="Peter Tran’s technical and creative projects and writing." sidebar>
   <div class="work" data-work>
+    <h1 class="visually-hidden">Work</h1>
     <div class="work-heading">
-      <h1>Work</h1>
       <div class="work-filters" role="group" aria-label="Filter projects and writing">
         {["Preview", "Technical", "Creative"].map((label) => (
           <button type="button" id={label.toLowerCase()} data-filter={label.toLowerCase()} aria-pressed={label === "Preview" ? "true" : "false"}>
@@ -27,21 +27,14 @@ const posts = (await getCollection("blog"))
     <section id="projects" aria-labelledby="projects-heading">
       <div class="projects-heading">
         <h2 id="projects-heading">Projects</h2>
-        <a class="all-technical" href="#technical" aria-label="View more technical projects">View more</a>
+        <a class="all-technical" href="#technical" aria-label="View more projects">View more</a>
       </div>
       <div class="project-list" data-kind="technical">
         {visibleProjects.map((project) => (
-          <article class="work-entry" data-preview={project.cover ? "yes" : "no"}>
-            {project.cover && (
-              <div class="project-cover">
-                <img src={project.cover} alt="" width="744" height="492" />
-              </div>
-            )}
-            <div>
-              <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
-              <p class="project-summary">{project.summary}</p>
-              <p class="project-detail">{project.detail || project.summary}</p>
-            </div>
+          <article class="work-entry" data-preview={project.preview ? "yes" : "no"}>
+            <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
+            {project.preview && <p class="project-summary">{project.preview}</p>}
+            <p class="project-detail">{project.summary}</p>
           </article>
         ))}
       </div>
@@ -103,7 +96,12 @@ const posts = (await getCollection("blog"))
       root.querySelector<HTMLButtonElement>("#technical")?.focus();
     });
     buttons.forEach((button) => {
-      button.addEventListener("click", () => show(button.dataset.filter!));
+      button.addEventListener("click", () => {
+        show(button.dataset.filter!);
+        if (button.dataset.filter === "preview") {
+          root.querySelector<HTMLAnchorElement>(".all-technical")?.focus();
+        }
+      });
     });
     fromHash();
     window.addEventListener("hashchange", fromHash);

@@ -7,8 +7,8 @@
 .work-heading { justify-content: space-between; align-items: center; gap: 12px; }
 .projects-heading { justify-content: space-between; margin: 26px 0 15px; }
 .work h2 { font: 400 14px/1.5 var(--font-body); color: var(--rail-blue); margin: 0; }
-.work h3 { margin: 0; font-size: 21px; line-height: 1.25; text-wrap: pretty; }
-.work-entry { margin-bottom: 26px; }
+.work h3 { margin: 0; font-size: 19px; line-height: 1.25; text-wrap: pretty; }
+.work-entry { margin-bottom: 18px; }
 .work-entry p { font: 400 14px/1.47 var(--font-body); color: #55544f; margin: 4px 0 0; max-width: 64ch; }
 .work summary { cursor: pointer; color: var(--ink-soft); font: 19px var(--font-display); padding-block: 5px; }
 .work summary:hover, .work summary:focus-visible { color: var(--accent); }
@@ -29,7 +29,7 @@
 
 /* Reuse each entry across views. With scripts off, the full list stays accessible. */
 .work:not([data-view]) .work-filters,
-.work:not([data-view="preview"]) :is(.project-cover, .project-summary, .all-technical),
+.work:not([data-view="preview"]) :is(.project-summary, .all-technical),
 .work[data-view="preview"] :is(.project-detail, [data-preview="no"]),
 .work[data-view="preview"] #projects [data-kind="creative"],
 .work[data-view="technical"] [data-kind="creative"],
@@ -38,33 +38,65 @@
 .work[data-view="creative"] #writings:not(:has([data-kind="creative"])),
 #writings:not(:has([data-kind])) { display: none; }
 
-.work[data-view="preview"] .project-list { display: grid; gap: 16px; }
-.work[data-view="preview"] .work-entry[data-preview="yes"] {
+@media (min-width: 701px) {
+  .page--sidebar:has(.work[data-view="preview"]) { padding-top: clamp(70px, 19vh, 210px); }
+  .page--sidebar:has(.work[data-view="preview"]) .portfolio-nav { padding-top: 2px; }
+}
+.work[data-view="preview"] .work-heading { display: none; }
+.work:not([data-view="preview"]) .work-filters { margin-top: 2px; }
+.work[data-view="preview"] :is(#projects, #writings) {
+  display: grid;
+  grid-template-columns: calc(var(--gutter) - 12px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 12px;
+}
+.work[data-view="preview"] .projects-heading { display: contents; }
+.work[data-view="preview"] .project-list { grid-area: 1 / 2; }
+.work[data-view="preview"] .all-technical {
+  grid-area: 2 / 2;
+  justify-self: start;
+  margin: 3px 0 0;
+  padding: 3px 0;
+}
+.work[data-view="preview"] .work-entry {
   position: relative;
   margin: 0;
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 19px;
-  align-items: center;
+  padding: 5px 0;
 }
-.work[data-view="preview"] .work-entry a::after { content: ""; position: absolute; inset: 0; }
-.work[data-view="preview"] .work-entry h3 { line-height: 1.18; }
-.work .project-summary { max-width: 43ch; }
-.project-cover { overflow: hidden; }
-.project-cover img { width: 100%; height: auto; }
-@media (prefers-reduced-motion: no-preference) {
-  .project-cover img { transition: transform 450ms ease; }
-  .work-entry:is(:hover, :focus-within) img { transform: scale(1.045); }
+.work[data-view="preview"] .work-entry h3 { display: inline; line-height: 1.38; }
+.work[data-view="preview"] .project-summary {
+  display: inline;
+  line-height: 1.5;
+  color: #5d5c57;
+  margin-inline-start: 12px;
 }
+.work[data-view="preview"] #writings { margin-top: 41px; }
+.work[data-view="preview"] #writings h2 { margin: 0; }
+.work[data-view="preview"] #writings h3 {
+  position: relative;
+  grid-column: 2;
+  gap: 14px;
+  margin: 0;
+  padding: 8px 0;
+  font-size: 17px;
+  line-height: 1.32;
+}
+.work[data-view="preview"] h3 a::after { content: ""; position: absolute; inset: 0; }
+.work h3 a:is(:hover, :focus-visible) { color: var(--rail-blue); text-decoration: underline; }
 @media (max-width: 700px) {
-  .work-heading h1 { font-size: 30px; }
   .work-filters { column-gap: 15px; }
   .projects-heading { margin: 21px 0 12px; }
-  .work[data-view="preview"] .work-entry[data-preview="yes"] { grid-template-columns: 29% minmax(0, 1fr); gap: 14px; }
-  .work[data-view="preview"] .work-entry h3 { font-size: 20px; }
-  .work-entry p { font-size: 13px; }
   #writings h3 { font-size: 17px; gap: 14px; }
 }
-@media (max-width: 410px) {
-  .work-filters { column-gap: 10px; }
+@media (max-width: 560px) {
+  .work[data-view="preview"] :is(#projects, #writings) { display: block; }
+  .work[data-view="preview"] .projects-heading { display: flex; margin: 0 0 10px; }
+  .work[data-view="preview"] #writings h2 { margin-bottom: 9px; }
+  .work[data-view="preview"] #writings { margin-top: 25px; }
+  .work[data-view="preview"] .project-summary { font-size: 13px; margin-inline-start: 9px; }
+  .work[data-view="preview"] .work-entry h3 { font-size: 18px; }
+  .work[data-view="preview"] #writings h3 { font-size: 16px; }
+}
+@media (max-width: 370px) {
+  .work[data-view="preview"] .project-summary { display: block; margin: 1px 0; }
 }

@@ -1,10 +1,20 @@
 ---
 import { existsSync } from "node:fs";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { galleryChapters } from "../data/gallery";
 import { commonplaceTabs } from "../data/commonplace";
 import "../styles/pages/commonplace/index.css";
+
+// Use the same image transformations as the standalone albums. Only load the selected photo.
+const slides = await Promise.all(galleryChapters.map((chapter) =>
+  Promise.all(chapter.photos.map(async (photo) => {
+    const { src } = await getImage({
+      src: photo.src, width: Math.min(photo.src.width, 2000), format: "webp", quality: 90,
+    });
+    return { src, alt: photo.alt, place: photo.location };
+  }))
+));
 
 for (const { id } of galleryChapters) {
   const artwork = `public/images/portfolio/${id}.webp`;
@@ -14,7 +24,7 @@ for (const { id } of galleryChapters) {
 
 <Base title="Commonplace" sidebar
   description="Photos, books, films, shows, albums, talks, and podcasts collected by Peter Tran.">
-  <h1>Commonplace</h1>
+  <h1 class="visually-hidden">Commonplace</h1>
   <div class="cp-root" data-commonplace-tabs>
     <div class="cp-tabs" role="tablist" aria-label="Commonplace sections">
       {commonplaceTabs.map((tab, idx) => (
@@ -47,6 +57,8 @@ for (const { id } of galleryChapters) {
             <a
               href={`/gallery/${album.id}/`}
               class="album-card"
+              data-photos={JSON.stringify(slides[idx])}
+              aria-haspopup="dialog"
             >
               <div class="album-cover" data-scene={album.id}>
                 <div class="album-art">
@@ -114,17 +126,86 @@ for (const { id } of galleryChapters) {
       </section>
     ))}
   </div>
+  <dialog class="album-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <span id="viewer-title"></span>
+      <button type="button" data-close autofocus>Close</button>
+    </div>
+    <img alt="" />
+    <div class="viewer-caption" aria-live="polite">
+      <span data-place></span><span data-count></span>
+    </div>
+    <div>
+      <button type="button" data-prev>Previous</button>
+      <button type="button" data-next>Next</button>
+    </div>
+  </dialog>
 </Base>
 
 <script>
+  function initViewer(root: HTMLElement) {
+    const viewer = document.querySelector<HTMLDialogElement>(".album-viewer");
+    if (!viewer?.showModal) return;
+    const image = viewer.querySelector("img")!;
+    const title = viewer.querySelector("#viewer-title")!;
+    const place = viewer.querySelector("[data-place]")!;
+    const count = viewer.querySelector("[data-count]")!;
+    let photos: Array<{ src: string; alt: string; place: string }> = [];
+    let index = 0;
+    function show(i: number) {
+      index = (i + photos.length) % photos.length;
+      image.src = photos[index].src;
+      image.alt = photos[index].alt;
+      place.textContent = photos[index].place;
+      count.textContent = (index + 1) + " / " + photos.length;
+    }
+
+    root.querySelectorAll<HTMLAnchorElement>(".album-card").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        photos = JSON.parse(link.dataset.photos!);
+        if (!photos.length) return;
+        event.preventDefault();
+        title.textContent = link.querySelector("h2")!.textContent;
+        show(0);
+        viewer.showModal();
+      });
+    });
+    viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
+    viewer.querySelector("[data-prev]")!.addEventListener("click", () => show(index - 1));
+    viewer.querySelector("[data-next]")!.addEventListener("click", () => show(index + 1));
+    image.addEventListener("click", () => show(index + 1));
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") show(index + 1);
+      if (event.key === "ArrowLeft") show(index - 1);
+    });
+    let start = 0;
+    viewer.addEventListener("touchstart", (event) => { start = event.changedTouches[0].clientX; }, { passive: true });
+    viewer.addEventListener("touchend", (event) => {
+      const delta = event.changedTouches[0].clientX - start;
+      if (Math.abs(delta) > 55) show(index - Math.sign(delta));
+    }, { passive: true });
+  }
+
   function initCommonplaceTabs() {
     const root = document.querySelector<HTMLElement>("[data-commonplace-tabs]");
     if (!root || root.dataset.bound === "1") return;
     root.dataset.bound = "1";
+    initViewer(root);
 
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-id]"));
     const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel-id]"));
     if (tabs.length === 0) return;
+
+    const layout = matchMedia("(min-width: 701px)");
+    const tablist = root.querySelector('[role="tablist"]')!;
+    const orient = () => tablist.setAttribute("aria-orientation", layout.matches ? "vertical" : "horizontal");
+    orient();
+    layout.addEventListener("change", orient);
+    document.addEventListener("astro:before-swap", () => layout.removeEventListener("change", orient), { once: true });
 
     function activate(id: string, updateHash = false) {
       const valid = tabs.some((t) => t.dataset.tabId === id);
@@ -154,17 +235,15 @@ for (const { id } of galleryChapters) {
       });
 
       tab.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          const next = tabs[(idx + 1) % tabs.length];
-          next.focus();
-          activate(next.dataset.tabId!, true);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-          prev.focus();
-          activate(prev.dataset.tabId!, true);
-        }
+        const nextKey = layout.matches ? "ArrowDown" : "ArrowRight";
+        const prevKey = layout.matches ? "ArrowUp" : "ArrowLeft";
+        const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1
+          : e.key === nextKey ? (idx + 1) % tabs.length
+          : e.key === prevKey ? (idx + tabs.length - 1) % tabs.length : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        tabs[next].focus();
+        activate(tabs[next].dataset.tabId!, true);
       });
     });
 

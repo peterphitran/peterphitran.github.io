@@ -25,12 +25,14 @@ const fmt = (d: string) =>
   });
 ---
 
-<Base title={title} description={post.data.excerpt} reading backHref="/projects/#writings">
+<Base title={title} description={post.data.excerpt} reading sidebar>
+  <a class="post-link" href="/projects/#writings">All writing</a>
   <article class="post">
     <h1 class="page-title">{title}</h1>
     <time class="meta post__date" datetime={post.data.date}>{fmt(post.data.date)}</time>
     <div class="post-body">
       <Content />
     </div>
+    <a class="post-link post-end" href="/projects/">Back to work</a>
   </article>
 </Base>

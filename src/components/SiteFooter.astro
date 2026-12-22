@@ -1,6 +1,8 @@
 ---
 import "../styles/components/site-footer.css";
 
+const { compact = false } = Astro.props;
+
 interface FooterLink {
   label: string;
   href: string;
@@ -29,8 +31,8 @@ const links: FooterLink[] = [
         </a>
       ))}
     </nav>
-    <p class="site-footer__fine">
+    {!compact && <p class="site-footer__fine">
       for the <a class="site-footer__egg" href="https://substack.com/@ptrxnn" target="_blank" rel="noreferrer">love</a> of the game
-    </p>
+    </p>}
   </div>
 </footer>

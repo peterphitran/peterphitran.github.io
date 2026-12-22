@@ -5,21 +5,32 @@ import "../styles/pages/about.css";
 ---
 
 <Base title="About Me" description="Peter Tran, computer science and mathematics at UT Arlington." sidebar>
-  <h1>About Me</h1>
-  <div class="about-bio">
-    <p>I’m Peter. I study computer science and mathematics at UT Arlington.</p>
-    <p>
-      I’ve worked on link prediction at DIAL Labs and built software at JPMorgan Chase,
-      Aereos, and Mansfield ISD.
-    </p>
-    <p>
-      I’m interested in inference engineering, reinforcement learning, world models,
-      mechanistic interpretability, multimodal AI security, and translational bioinformatics.
-    </p>
-    <p>Outside of work, I run, hike, and take photos.</p>
+  <h1 class="visually-hidden">About Me</h1>
+  <div class="profile">
+    <section>
+      <h2>About</h2>
+      <p class="intro">I’m Peter. I study computer science and mathematics at UT Arlington.</p>
+    </section>
+    <section>
+      <h2>Research</h2>
+      <p>At DIAL Labs, I worked on link prediction. I’m also interested in inference engineering, reinforcement learning, world models, mechanistic interpretability, multimodal AI security, and translational bioinformatics.</p>
+    </section>
+    <section>
+      <h2>Work</h2>
+      <div>
+        <p>I’ve built software at JPMorgan Chase, Aereos, and Mansfield ISD.</p>
+        <a class="work-link" href="/projects/">Projects and writing</a>
+      </div>
+    </section>
+    <section>
+      <h2>Off hours</h2>
+      <p>I run, hike, and <a href="/commonplace/">take photos</a>.</p>
+    </section>
+    <section>
+      <h2>Contact</h2>
+      <SiteFooter compact />
+    </section>
   </div>
-  <a class="work-link" href="/projects/">Explore my projects and writing</a>
-  <SiteFooter />
 </Base>
 
 <script>

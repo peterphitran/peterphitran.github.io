@@ -4,7 +4,7 @@ export interface ProjectItem {
   detail: string;
   stack?: string;
   href?: string;
-  cover?: string;
+  preview?: string;
   hidden?: boolean;
 }
 
@@ -27,7 +27,7 @@ export const projects: ProjectItem[] = [
   },
   {
     name: "Aegis",
-    cover: "/images/portfolio/aegis.webp",
+    preview: "Robot safety and misleading signs",
     summary:
       "Can a sign in the room override a robot’s instructions?",
     detail:
@@ -37,7 +37,7 @@ export const projects: ProjectItem[] = [
   },
   {
     name: "Hiumathy",
-    cover: "/images/portfolio/hiumathy.webp",
+    preview: "A Discord bot for UTA SASE",
     summary: "A Discord bot for UTA SASE, built with TypeScript and Bun.",
     detail:
       "Community automation and officer workflow Discord bot for UTA SASE, built on Bun and discord.js with modular commands and typed persistence.",
@@ -46,7 +46,7 @@ export const projects: ProjectItem[] = [
   },
   {
     name: "Invaris",
-    cover: "/images/portfolio/invaris.webp",
+    preview: "Test selection for coding agents",
     summary:
       "Which tests need to run after a coding agent changes a file?",
     detail:

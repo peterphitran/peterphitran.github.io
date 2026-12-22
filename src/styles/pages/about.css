@@ -1,8 +1,22 @@
-.about-bio {
-  max-width: 51ch;
-  font-size: 16px;
-  line-height: 1.58;
+.profile { font-size: 16px; line-height: 1.62; max-width: 59ch; }
+.profile section {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: baseline;
+  margin-bottom: 27px;
 }
-.about-bio p { margin: 1.25em 0; }
-.work-link { font: 400 20px/1.3 var(--font-display); color: var(--accent); }
-.work-link:hover { text-decoration: underline; }
+.profile h2 { font: 14px/1.5 var(--font-body); color: var(--rail-blue); margin: 0; }
+.profile p { margin: 0; text-wrap: pretty; }
+.profile .intro { font: 21px/1.48 var(--font-display); }
+.profile a { color: var(--rail-blue); }
+.profile a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.profile .work-link { display: inline-block; font-size: 14px; margin-top: 8px; }
+.profile .site-footer { margin: 0; color: var(--ink); }
+.profile .site-footer__nav { gap: 7px 20px; }
+.profile .site-footer a { padding: 0; color: inherit; }
+@media (max-width: 560px) {
+  .profile section { --gutter: 76px; margin-bottom: 21px; }
+  .profile h2 { font-size: 13px; }
+  .profile .intro { font-size: 19px; }
+  .profile .site-footer__nav { gap: 9px 14px; }
+}
