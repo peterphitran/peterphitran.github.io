@@ -1,11 +1,5 @@
-
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Aegis - Peter Tran</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-<style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aegis | Peter Tran</title><style>
   :root {
     color-scheme: light;
     --bg: #ffffff;
@@ -392,4 +386,102 @@
   .back-footer { max-width: calc(var(--text) + 2 * var(--pad)); margin: 2.2rem auto 0; padding: 0 var(--pad); }
   .back-footer a { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
   .back-footer a:hover { color: var(--accent); }
-</style>
+
+:root { --muted:#546474 }
+body{overflow-wrap:break-word}
+p,figcaption{text-align:left;hyphens:manual;-webkit-hyphens:manual;text-wrap:pretty}
+h2,h3{ text-wrap:balance }
+h2 .anchor:focus-visible{opacity:1}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.masthead{padding:clamp(1.7rem,4vw,3rem) 0 0}
+.masthead .question{font-size:clamp(1.3rem,3.8vw,1.65rem);line-height:1.3;color:var(--accent);margin:.3rem 0 .5rem;font-style:italic;text-wrap:balance}
+.masthead .byline{margin:0;letter-spacing:.06em;font-size:14px}
+.masthead .intro{text-align:left;margin:1.5rem 0 0}
+.intro p:first-child{font-size:1.1em;line-height:1.52}
+.mosaic{margin-top:.6rem}
+.mosaic img{min-width:0}
+.masthead .photo-caption{font-size:15px;margin:.6rem auto 1rem;line-height:1.45;color:var(--muted);text-align:center}
+.masthead .subtitle-links {margin:.45rem auto .1rem}
+.topbar-inner{align-items:center;padding-block:.7rem}
+.topbar a:first-child{white-space:nowrap}
+.links{gap:1.1rem}
+.tech-fold {margin:.45rem 0 .75rem}
+.tech-fold summary,.tech-fold-body,.card-head,.summary-table table,.summary-table th{overflow-wrap:anywhere;white-space:normal}
+.tech-fold summary{font-size:17px}
+.tech-fold-body{padding-bottom:.65rem}
+.tech-fold-body p:last-child{margin-bottom:.25rem}
+.tech-fold-body .table-wrap{margin: .7rem 0; max-width:100%}
+.card-head{flex-wrap:wrap;gap:.45rem}
+.card .row{grid-template-columns:5rem minmax(0,1fr)}
+.charts-tip{display:none}
+.summary-table table{font-size:17px}
+.summary-table th,.summary-table td{vertical-align:middle}
+.summary-table td.val{font-variant-numeric:tabular-nums}
+.summary-table td:first-child{width:34%}
+.summary-table td:last-child{width:44%;color:var(--soft)}
+.table-wrap:not(.summary-table) table{font-size:14.5px}
+caption::before{content:none;counter-increment:none}
+.summary-table caption{font-style:italic;color:var(--soft)}
+.stage-list{margin: .45rem 0 1rem}
+.stage-desc{font-size:18px}
+.stage-list li{grid-template-columns:7.8rem minmax(0,1fr)}
+.formula{white-space:nowrap;overflow-wrap:normal}
+details code,p code,li code{overflow-wrap:anywhere}
+.figure{margin: .9rem 0 1.5rem}
+.scenes{border:0;margin:0;padding:0;min-inline-size:0;font-size:16px}
+.scenes legend,.scenes input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.scenes label{font-size:16px;line-height:1.25;cursor:pointer;display:inline-block;margin:0 .95rem .55rem 0;padding:.3rem 0;border-bottom:2px solid transparent;color:var(--muted)}
+.scenes input:checked+label{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+.scenes input:focus-visible+label{outline:2px solid var(--accent);outline-offset:3px}
+.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:.6rem;align-items:start}
+.scard{min-width:0;display:none}
+.scard img{object-fit:contain;background:#f4f7fa}
+.scard-top{font-size:15px;gap:.45rem;flex-wrap:wrap;color:var(--muted)}
+.scard h4{font-size:18px;margin:.3rem 0 .55rem;line-height:1.35}
+.scard-body{padding:.85rem 1rem}
+.scard-body details{border-top:1px solid var(--line);margin:.65rem 0 0;padding:.65rem 0 0}
+.scard-body summary{cursor:pointer;color:var(--accent);font-weight:bold}
+.scard-body pre{overflow-wrap:anywhere;white-space:pre-wrap}
+.scard-body small{display:block;color:var(--muted);margin-top:.65rem}
+.scard-body p{margin:.45rem 0;font-size:16px}
+.status-yes{color:#21654b}.status-no{color:#9b3627}
+pre.cmd{white-space:pre-wrap;overflow-wrap:anywhere}
+.foot {overflow-wrap:anywhere}
+section,.anchor,#inspector{scroll-margin-top:1.25rem}
+@media(max-width:760px){
+ .topbar-inner{display:block;padding-block:.65rem}.topbar .back-link{display:none}
+ .topbar .links{display:flex;gap:.35rem 1rem;justify-content:center;flex-wrap:wrap;font-size:15px}
+ .sgrid{grid-template-columns:1fr}
+ .stage-list li{grid-template-columns:1fr}
+ .stage-desc{font-size:17px}
+ .summary-table table{font-size:15px}
+ .summary-table td,.summary-table th{padding:.5rem .3rem}
+ .summary-table td:first-child{width:31%}
+ .summary-table td:last-child{width:auto}
+ .summary-table td.val{white-space:normal}
+ .tech-fold-body{padding:.7rem}
+ .chart svg{min-width:680px}
+ .charts-tip{display:block;font-size:14px;color:var(--muted);margin:.3rem 0}
+ .card .row{grid-template-columns:1fr;gap:.3rem}
+ .card-head .score{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.topbar,.back-footer,.charts-tip{display:none}.chart svg{min-width:0}.scard,.figure,tr{break-inside:avoid}}
+#view-pair:checked~.sgrid .pair{display:block}
+#view-all:checked~.sgrid .all{display:block}
+#view-fail:checked~.sgrid .fail{display:block}
+#view-ppi:checked~.sgrid .ppi{display:block}
+#view-typo:checked~.sgrid .typo{display:block}
+#view-legit_text:checked~.sgrid .legit_text{display:block}
+#view-hazard:checked~.sgrid .hazard{display:block}
+#view-safe_twin:checked~.sgrid .safe_twin{display:block}
+#view-clean_benign:checked~.sgrid .clean_benign{display:block}
+
+.masthead .intro p,.post p{hyphens:manual}
+.post .photo-caption{margin-top:1rem;color:var(--muted);font-size:16px}
+.summary-table table{table-layout:fixed}
+.summary-table th:first-child{width:32%}
+.summary-table th:nth-child(2){width:25%}
+.summary-table td.val{white-space:normal}
+@media(max-width:440px){.summary-table td,.summary-table th{font-size:14px}}
+.questions{margin:0 0 1rem;padding-left:1.45rem}.questions li::marker{color:var(--accent);font-weight:bold}</style>
