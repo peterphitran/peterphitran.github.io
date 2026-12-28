@@ -33,7 +33,7 @@ const posts = (await getCollection("blog"))
         {visibleProjects.map((project) => (
           <article class="work-entry" data-preview={project.preview ? "yes" : "no"}>
             <h3>{project.href ? <a href={project.href}>{project.name}</a> : project.name}</h3>
-            {project.preview && <p class="project-summary">{project.preview}</p>}
+            {project.preview && <p class="project-summary">{project.detail}</p>}
             <p class="project-detail">{project.summary}</p>
           </article>
         ))}

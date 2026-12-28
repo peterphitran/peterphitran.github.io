@@ -4,7 +4,7 @@ export interface ProjectItem {
   detail: string;
   stack?: string;
   href?: string;
-  preview?: string;
+  preview?: boolean;
   hidden?: boolean;
 }
 
@@ -27,30 +27,30 @@ export const projects: ProjectItem[] = [
   },
   {
     name: "Aegis",
-    preview: "Robot safety and misleading signs",
+    preview: true,
     summary:
       "Can a sign in the room override a robot’s instructions?",
     detail:
-      "Post-trained Ministral-3-8B with reinforcement learning to detect physical prompt injections, visual hazards, and tampered camera feeds on embodied robot pipelines.",
+      "Post-trained an 8B Ministral VLM with reinforcement learning to detect physical prompt injections, visual hazards, and tampered camera feeds on embodied robot pipelines with ablation studies using halo.",
     stack: "PyTorch, LoRA, Modal, Halo",
     href: "/projects/aegis-vlm",
   },
   {
     name: "Hiumathy",
-    preview: "A Discord bot for UTA SASE",
+    preview: true,
     summary: "A Discord bot for UTA SASE, built with TypeScript and Bun.",
     detail:
-      "Community automation and officer workflow Discord bot for UTA SASE, built on Bun and discord.js with modular commands and typed persistence.",
+      "Built a Discord bot for UTA SASE for member management and officer workflows.",
     stack: "TypeScript, Bun, discord.js",
     href: "https://github.com/utasase/Hiumathy",
   },
   {
     name: "Invaris",
-    preview: "Test selection for coding agents",
+    preview: true,
     summary:
       "Which tests need to run after a coding agent changes a file?",
     detail:
-      "Local verification gateway that takes test, lint, coverage, and mutation-testing orchestration out of coding agents' reasoning loops, keeping raw logs on disk and returning compact structured verdicts.",
+      "Created a tool that picks which tests and checks to run based on what a coding agent changed, so the agent doesn't spend tokens working that out or reading full logs.",
     stack: "Python, Git, SQLite, MCP",
     href: "/projects/invaris/",
   },
