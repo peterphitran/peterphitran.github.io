@@ -1,5 +1,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aegis | Peter Tran</title><style>
+  @font-face { font-family: "Latin Modern"; src: url("/fonts/latin-modern-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Latin Modern"; src: url("/fonts/latin-modern-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Latin Modern"; src: url("/fonts/latin-modern-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
   :root {
     color-scheme: light;
     --bg: #ffffff;
@@ -15,7 +18,7 @@
     --figure: 50rem;
     --wide: 62rem;
     --pad: clamp(1rem, 4vw, 2rem);
-    --serif: "STIX Two Text", "Palatino Linotype", Palatino, Georgia, serif;
+    --serif: "Latin Modern", "Palatino Linotype", Palatino, Georgia, serif;
     --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   }
   * { box-sizing: border-box; }
@@ -93,7 +96,6 @@
 
   .post { counter-reset: figure table; padding-bottom: clamp(3rem, 6vw, 5rem); }
   h2 { margin: 2.6rem 0 0.75rem; font-size: 1.45em; font-weight: 700; line-height: 1.25; }
-  .post section:first-child h2 { margin-top: 0.25rem; }
   h2 .num { margin-right: 0.55em; color: var(--accent); }
   h2 .anchor { margin-left: 0.4em; color: var(--faint); font-weight: 400; text-decoration: none; opacity: 0; transition: opacity 0.15s; }
   h2 .anchor::after { content: "#"; }
@@ -363,16 +365,6 @@
   .tech-fold-body .table-wrap {
     margin: 0.75rem 0 1.25rem;
   }
-
-  .foot {
-    max-width: calc(var(--text) + 2 * var(--pad));
-    margin: 0 auto;
-    padding: 1.2rem var(--pad) 3rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 15px;
-    text-align: center;
-  }
   @media (max-width: 640px) {
     body { font-size: 17.5px; }
     p { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
@@ -381,9 +373,9 @@
 
   .masthead .byline { margin-top: 0.35rem; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .subtitle-links { margin: 0.85rem auto 1.4rem; max-width: 660px; font-size: 16.5px; color: var(--soft); line-height: 1.55; text-align: center; }
-  .subtitle-links a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+  .subtitle-links a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .subtitle-links code { font-family: var(--mono); font-size: 0.85em; background: #f4f7fa; border: 1px solid var(--line); padding: 0.08em 0.35em; border-radius: 4px; }
-  .back-footer { max-width: calc(var(--text) + 2 * var(--pad)); margin: 2.2rem auto 0; padding: 0 var(--pad); }
+  .back-footer { max-width: calc(var(--text) + 2 * var(--pad)); margin: 2.2rem auto 3rem; padding: 0 var(--pad); }
   .back-footer a { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
   .back-footer a:hover { color: var(--accent); }
 
@@ -394,14 +386,10 @@ h2,h3{ text-wrap:balance }
 h2 .anchor:focus-visible{opacity:1}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .masthead{padding:clamp(1.7rem,4vw,3rem) 0 0}
-.masthead .question{font-size:clamp(1.3rem,3.8vw,1.65rem);line-height:1.3;color:var(--accent);margin:.3rem 0 .5rem;font-style:italic;text-wrap:balance}
-.masthead .byline{margin:0;letter-spacing:.06em;font-size:14px}
-.masthead .intro{text-align:left;margin:1.5rem 0 0}
-.intro p:first-child{font-size:1.1em;line-height:1.52}
-.mosaic{margin-top:.6rem}
+.masthead .byline{margin:.6rem 0 0;letter-spacing:.06em;font-size:14px}
+.mosaic{margin-top:2.75rem}
 .mosaic img{min-width:0}
-.masthead .photo-caption{font-size:15px;margin:.6rem auto 1rem;line-height:1.45;color:var(--muted);text-align:center}
-.masthead .subtitle-links {margin:.45rem auto .1rem}
+.masthead .subtitle-links {margin:.75rem auto 0;max-width:none}
 .topbar-inner{align-items:center;padding-block:.7rem}
 .topbar a:first-child{white-space:nowrap}
 .links{gap:1.1rem}
@@ -446,7 +434,6 @@ details code,p code,li code{overflow-wrap:anywhere}
 .scard-body p{margin:.45rem 0;font-size:16px}
 .status-yes{color:#21654b}.status-no{color:#9b3627}
 pre.cmd{white-space:pre-wrap;overflow-wrap:anywhere}
-.foot {overflow-wrap:anywhere}
 section,.anchor,#inspector{scroll-margin-top:1.25rem}
 @media(max-width:760px){
  .topbar-inner{display:block;padding-block:.65rem}.topbar .back-link{display:none}
@@ -477,11 +464,12 @@ section,.anchor,#inspector{scroll-margin-top:1.25rem}
 #view-safe_twin:checked~.sgrid .safe_twin{display:block}
 #view-clean_benign:checked~.sgrid .clean_benign{display:block}
 
-.masthead .intro p,.post p{hyphens:manual}
+.post p{hyphens:manual}
 .post .photo-caption{margin-top:1rem;color:var(--muted);font-size:16px}
 .summary-table table{table-layout:fixed}
 .summary-table th:first-child{width:32%}
 .summary-table th:nth-child(2){width:25%}
 .summary-table td.val{white-space:normal}
 @media(max-width:440px){.summary-table td,.summary-table th{font-size:14px}}
-.questions{margin:0 0 1rem;padding-left:1.45rem}.questions li::marker{color:var(--accent);font-weight:bold}</style>
+.questions{margin:0 0 1rem;padding-left:1.45rem}.questions li::marker{color:var(--accent);font-weight:bold}
+.table-wrap.settings-table{border:0}.settings-table table{border:0;border-top:1px solid var(--line)}.settings-table tbody tr :is(th,td){padding:.55rem .6rem;border:0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:normal;line-height:1.5}.settings-table tbody th{width:7rem}</style>
