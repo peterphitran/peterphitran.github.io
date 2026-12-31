@@ -1,0 +1,652 @@
+---
+import SocialImage from "../../components/SocialImage.astro";
+import { ClientRouter } from "astro:transitions";
+import demoData from "../../data/wikics-jepa-bullseye.json";
+import rotationData from "../../data/wikics-jepa-rotation.json";
+import "../../styles/pages/blog/text-to-edge-jepa.css";
+
+const title = "Inductive Link Prediction with a JEPA twist";
+const description =
+  "A personal study project on one question: can JEPA help predict edges for a brand-new node that has text but no edges yet? It helped, and beat an established method on one graph out of five.";
+const demoJson = JSON.stringify(demoData);
+const rotationJson = JSON.stringify(rotationData);
+---
+
+<!doctype html>
+<html lang="en" class="pgj-page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfaf6" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Peter Tran</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} · Peter Tran`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <SocialImage />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+
+  <body class="pgj-body">
+    <div class="pgj-top-fade" aria-hidden="true"></div>
+
+    <nav class="pgj-toc" id="pgj-toc" aria-label="Table of contents">
+      <ul>
+        <li><a href="#introduction">Background</a></li>
+        <li><a href="#approach">What I built</a></li>
+        <li><a href="#results">How it did</a></li>
+        <li><a href="#why">What each part added</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+      </ul>
+    </nav>
+
+    <section class="pgj-hero" id="top">
+      <a class="pgj-back pgj-hero__back" href="/about#writings">back</a>
+
+      <div class="pgj-hero__grid">
+        <div>
+          <h1>
+            Inductive Link Prediction with a <span class="pgj-hl">JEPA</span> twist
+          </h1>
+          <p class="pgj-dek">
+            Have been seeing a lot of buzz about JEPA so wanted to try and learn while using it on a domain I'm a bit more familiar with to give things a fun twist!
+          </p>
+          <p class="pgj-date">December 29, 2026</p>
+
+          <div class="pgj-hero-note">
+            <p>Imagine the center cross is the model's guess for a new article. The closer a node (article) is to the cross, the more strongly the model predicts the two should be connected.</p>
+            <ul>
+              <li><strong>Orange circles:</strong> articles it actually connects to (hidden during training)</li>
+              <li><strong>Grey circles:</strong> articles it doesn't actually connect to</li>
+              <li><strong>The 5 outlined circles:</strong> the model's top 5 picks (orange with an outline is correct, grey is a miss)</li>
+            </ul>
+            <p>Only distance matters here. I just spread the circles out so they don't overlap.</p>
+          </div>
+        </div>
+
+        <div class="pgj-viz" id="pgj-viz">
+          <div class="pgj-drops">
+            <canvas id="pgj-drops" role="img" aria-label="Circles around a cross. As training runs, most of the orange circles, the new node's true neighbors, move in toward it."></canvas>
+            <p class="pgj-drops__name" id="pgj-drops-name" aria-hidden="true"></p>
+          </div>
+          <div class="pgj-drops__nodes" id="pgj-drops-nodes" role="group" aria-label="New node"></div>
+          <div class="pgj-drops__run">
+            <span>Before training</span>
+            <input id="pgj-drops-slider" type="range" min="0" max="13" step="any" value="0" aria-label="Training progress" />
+            <span>After training</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="pgj-article">
+      <section id="introduction">
+        <h2>Background</h2>
+        <p>
+          A new node joins a graph with some text but no edges, like a new arXiv paper that nothing cites yet. Predicting which existing nodes it will connect to is a form of inductive link prediction. Many graph methods learn about a node by looking at its neighbors, but a node that doesn't have any yet only has its own features. This is more formally known as the cold-start problem in inductive graph learning.
+        </p>
+        <p>
+          I wanted to learn how Joint-Embedding Predictive Architectures (JEPAs) work, and this looked like a unique place to try it!
+        </p>
+        <p>
+          JEPA itself was introduced by Yann LeCun in 2022 as a high-level self-supervised learning framework and a step toward the development of world models. Its structure consists of three neural networks operating on a <strong>context (x)</strong> (what the model sees) and a <strong>target (y)</strong> (the masked or future part the model must guess).
+        </p>
+        <details class="pgj-more">
+          <summary>The three networks inside a JEPA</summary>
+          <ul>
+            <li>
+              <strong>Context Encoder:</strong> Takes the visible or current input (such as the unmasked patches of an image or frame) and compresses it into a latent representation vector.
+              <ul>
+                <li>It encodes the input into a space that holds all possible latent vectors, where we can see things such as similar patterns and related inputs.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Target Encoder:</strong> Takes the hidden or future input (masked blocks or frames, say 15-20% of the image each) and converts it into a ground-truth latent representation.
+              <ul>
+                <li>The target encoder gets updated through an Exponential Moving Average (EMA). Because this network produces the label and keeps getting updated, training both models directly creates a trap: they can push the loss toward 0 by collapsing every representation onto a single point, having learned nothing!</li>
+                <li>EMA tracks the average of the Context Encoder's weights over time, giving more emphasis to recent values and smoothly fading out older ones.</li>
+                <li>This gives the network a steady, reliable target that gets smarter over time without letting the model cheat. The Context Encoder learns real patterns via backpropagation, and the Target Encoder slowly copies those improved weights into itself via EMA.</li>
+                <li>JEPA avoids predicting raw pixels (which is how Masked Autoencoders work), because they contain tons of unpredictable noise and would force the model to guess meaningless details.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Predictor:</strong> A smaller network (usually a bidirectional Transformer) that takes the visible context embeddings and adds placeholder mask tokens carrying instructions on where to look or what changes next. Using attention, those mask tokens look at the visible context to figure out how the scene connects, outputting a predicted embedding for the missing or future part.
+            </li>
+          </ul>
+        </details>
+        <p>
+          Building on this, a recent paper by Balestriero and LeCun (arXiv:2610.39302) looks at what happens when you train separate JEPAs on different kinds of data, such as images and text. They dig into the Platonic Representation Hypothesis, the idea that models trained on different kinds of data end up representing the world in similar ways. Under the right conditions, they argue, separate JEPAs learn the same representation, just rotated. Turn one to line up with the other, and the two match!
+        </p>
+        <p>
+          To take things one step further, I wanted to try this on a graph. A text-attributed graph has two kinds of data: node text and the node's neighbor list (edges). If a JEPA trained on text and one trained on edges learn matching representations, then a new node's text could tell us where it belongs in the graph, even before it has any edges.
+        </p>
+      </section>
+
+      <section id="approach">
+        <h2>What I built</h2>
+        <p>
+          I call my model Text-to-Edge JEPA. It uses two JEPAs that I trained separately. One only reads each node's text, and the other only reads its edges. Then I connected them, so that a new node's text can be compared with the edges of existing nodes.
+        </p>
+        <figure class="pgj-how-fig">
+          <h3>First, train two separate JEPAs</h3>
+          <svg class="pgj-how pgj-how-graph" viewBox="0 0 320 100" role="img" aria-label="A small graph: A and B are connected, A is also connected to C and D, and B is also connected to E and F">
+            <path class="edge" d="M110 50L210 50" /><path class="edge" d="M110 50L40 22" /><path class="edge" d="M110 50L40 78" /><path class="edge" d="M210 50L280 22" /><path class="edge" d="M210 50L280 78" /><circle class="node" cx="110" cy="50" r="14" /><text class="on" x="110" y="55">A</text><circle class="node" cx="210" cy="50" r="14" /><text class="on" x="210" y="55">B</text><circle class="other" cx="40" cy="22" r="14" /><text class="off" x="40" y="27">C</text><circle class="other" cx="40" cy="78" r="14" /><text class="off" x="40" y="83">D</text><circle class="other" cx="280" cy="22" r="14" /><text class="off" x="280" y="27">E</text><circle class="other" cx="280" cy="78" r="14" /><text class="off" x="280" y="83">F</text>
+          </svg>
+          <p class="pgj-how-lead">A and B are connected. Each JEPA gets the same two nodes, but sees something different about them.</p>
+          <div class="pgj-how-grid">
+            <div class="pgj-how-panel">
+              <h4>Text JEPA: reads their text</h4>
+              <svg class="pgj-how" viewBox="0 0 320 238" role="img" aria-label="Text JEPA: the text of A and the text of B go through the same network, and the two embeddings are pulled closer together">
+                <rect class="box" x="15" y="4" width="130" height="66" rx="6" /><text x="80" y="24">A's text</text><path class="lines" d="M35 38H125M35 47H125M35 56H95" />
+                <rect class="box" x="175" y="4" width="130" height="66" rx="6" /><text x="240" y="24">B's text</text><path class="lines" d="M195 38H285M195 47H285M195 56H255" />
+                <path class="arrow" d="M80 70V91m-4 -5l4 5l4 -5" /><path class="arrow" d="M240 70V91m-4 -5l4 5l4 -5" />
+                <rect class="box text" x="15" y="92" width="290" height="42" rx="6" /><text x="160" y="111">Text network</text><text class="sub" x="160" y="126">the same one for A and B</text>
+                <path class="arrow" d="M80 134V155m-4 -5l4 5l4 -5" /><path class="arrow" d="M240 134V155m-4 -5l4 5l4 -5" />
+                <rect class="box text" x="15" y="156" width="130" height="34" rx="6" /><text x="80" y="178">A's embedding</text>
+                <rect class="box text" x="175" y="156" width="130" height="34" rx="6" /><text x="240" y="178">B's embedding</text>
+                <path class="arrow" d="M80 190V206H240V190" /><text class="end" x="160" y="228">Pull these closer together</text>
+              </svg>
+            </div>
+            <div class="pgj-how-panel">
+              <h4>Edge JEPA: reads their neighbors</h4>
+              <svg class="pgj-how" viewBox="0 0 320 238" role="img" aria-label="Edge JEPA: A's list of neighbors (B, C, D) and B's list of neighbors (A, E, F) go through the same network, and the two embeddings are pulled closer together">
+                <rect class="box" x="15" y="4" width="130" height="66" rx="6" /><text x="80" y="24">A's neighbors</text><circle class="other" cx="48" cy="50" r="12" /><text class="off" x="48" y="55">B</text><circle class="other" cx="80" cy="50" r="12" /><text class="off" x="80" y="55">C</text><circle class="other" cx="112" cy="50" r="12" /><text class="off" x="112" y="55">D</text>
+                <rect class="box" x="175" y="4" width="130" height="66" rx="6" /><text x="240" y="24">B's neighbors</text><circle class="other" cx="208" cy="50" r="12" /><text class="off" x="208" y="55">A</text><circle class="other" cx="240" cy="50" r="12" /><text class="off" x="240" y="55">E</text><circle class="other" cx="272" cy="50" r="12" /><text class="off" x="272" y="55">F</text>
+                <path class="arrow" d="M80 70V91m-4 -5l4 5l4 -5" /><path class="arrow" d="M240 70V91m-4 -5l4 5l4 -5" />
+                <rect class="box links" x="15" y="92" width="290" height="42" rx="6" /><text x="160" y="111">Edge network</text><text class="sub" x="160" y="126">the same one for A and B</text>
+                <path class="arrow" d="M80 134V155m-4 -5l4 5l4 -5" /><path class="arrow" d="M240 134V155m-4 -5l4 5l4 -5" />
+                <rect class="box links" x="15" y="156" width="130" height="34" rx="6" /><text x="80" y="178">A's embedding</text>
+                <rect class="box links" x="175" y="156" width="130" height="34" rx="6" /><text x="240" y="178">B's embedding</text>
+                <path class="arrow" d="M80 190V206H240V190" /><text class="end" x="160" y="228">Pull these closer together</text>
+              </svg>
+            </div>
+          </div>
+          <h3>Then, connect them</h3>
+          <div class="pgj-how-grid">
+            <div class="pgj-how-panel">
+              <h4>Learn to go from text to edges</h4>
+              <svg class="pgj-how" viewBox="0 0 320 274" role="img" aria-label="Node A's text embedding goes through the rotation and the small network, which learns to guess the edge embedding of its neighbor B">
+                <rect class="box text" x="15" y="8" width="130" height="42" rx="6" /><text x="80" y="27">A's embedding</text><text class="sub" x="80" y="42">from the text JEPA</text>
+                <path class="arrow" d="M80 50V69m-4 -5l4 5l4 -5" />
+                <rect class="box " x="15" y="70" width="130" height="34" rx="6" /><text x="80" y="92">Rotation</text>
+                <path class="arrow" d="M80 104V123m-4 -5l4 5l4 -5" />
+                <rect class="box " x="15" y="124" width="130" height="42" rx="6" /><text x="80" y="143">Small network</text><text class="sub" x="80" y="158">the predictor</text>
+                <path class="arrow" d="M80 166V185m-4 -5l4 5l4 -5" />
+                <rect class="box text" x="15" y="186" width="130" height="42" rx="6" /><text x="80" y="212">Guess</text>
+                <rect class="box links" x="175" y="186" width="130" height="42" rx="6" /><text x="240" y="205">B's embedding</text><text class="sub" x="240" y="220">from the edge JEPA</text>
+                <path class="arrow" d="M80 228V242H240V228" /><text class="end" x="160" y="264">Make the guess match B</text>
+              </svg>
+            </div>
+            <div class="pgj-how-panel">
+              <h4>A new node arrives</h4>
+              <svg class="pgj-how" viewBox="0 0 320 274" role="img" aria-label="A new node's text goes through the text JEPA, the rotation and the small network, and existing nodes are ranked by how close their edge embeddings are to the guess">
+                <rect class="box text" x="15" y="8" width="130" height="42" rx="6" /><text x="80" y="27">New node's text</text><text class="sub" x="80" y="42">after the text JEPA</text>
+                <path class="arrow" d="M80 50V69m-4 -5l4 5l4 -5" />
+                <rect class="box " x="15" y="70" width="130" height="34" rx="6" /><text x="80" y="92">Rotation</text>
+                <path class="arrow" d="M80 104V123m-4 -5l4 5l4 -5" />
+                <rect class="box " x="15" y="124" width="130" height="42" rx="6" /><text x="80" y="143">Small network</text><text class="sub" x="80" y="158">the predictor</text>
+                <path class="arrow" d="M80 166V185m-4 -5l4 5l4 -5" />
+                <rect class="box text" x="15" y="186" width="130" height="42" rx="6" /><text x="80" y="212">Guess</text>
+                <rect class="box links" x="175" y="186" width="130" height="42" rx="6" /><text x="240" y="205">Existing nodes</text><text class="sub" x="240" y="220">from the edge JEPA</text>
+                <path class="arrow" d="M80 228V242H240V228" /><text class="end" x="160" y="264">Closest existing nodes rank first</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption>Orange is text and blue is edges. The two JEPAs never share data while they train, and only meet in the second part. SIGReg and the negative edges aren't drawn.</figcaption>
+        </figure>
+        <ol>
+          <li>
+            <strong>Train the two JEPAs.</strong> The text JEPA is a small network on top of SBERT, a pretrained text encoder that stays frozen. The edge JEPA is a network that reads a node's list of neighbors. Each one learns to give two nodes similar embeddings when they're connected or a short random walk apart.
+          </li>
+          <li>
+            <strong>Keep the embeddings spread out.</strong> Without this, giving every node the same embedding would be a perfect answer. SIGReg, from the LeJEPA paper, prevents that (an alternative to EMA that aims to reduce collapse directly and requires no second network).
+            <details class="pgj-more">
+              <summary>How SIGReg works</summary>
+              <p>SIGReg works by taking a batch of random nodes, which have become embeddings. You then look at the latent space from one direction (since we can't check it directly) and line up every node along it, like a cloud's shadow on a line. Each node is now just one number. From there we compare the line to a bell curve (centered at 0 with a standard deviation of 1) and penalize accordingly, so the model learns instead of collapsing. This repeats for 128 random directions, so a bad shape has nowhere to hide.</p>
+              <ul>
+                <li>All nodes at one spot: Collapse (high penalty)</li>
+                <li>Squeezed near 0: The direction is barely used (high penalty)</li>
+                <li>Split into two clumps: Uneven cloud (some penalty)</li>
+                <li>Bell curve: Healthy spread (near zero penalty)</li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <strong>Add negative edges.</strong> Each JEPA also learns to score a real pair above 256 random nodes that aren't connected to it. A JEPA doesn't need this, but it's been a known practice in other link prediction models such as DEAL that improves performance.
+          </li>
+          <li>
+            <strong>Rotate the text onto the edges.</strong> The two JEPAs learn partly similar layouts of the nodes, but each one faces its own direction, because they were trained separately. To line them up, I turn all the text embeddings together until they match the edge embeddings as closely as possible. I line them up using existing nodes, since those have both text and edges. New nodes only have text, so they get the same rotation.
+          </li>
+          <li>
+            <strong>Add a small network.</strong> The match isn't perfect, so a small network starts from the rotated text and learns to predict a neighbor's edge embedding. To practice for new nodes, I pretend some existing nodes are new. In each round of training, I pick a random 10% and hide their edges. The network then has to guess their neighbors from text alone.
+          </li>
+          <li>
+            <strong>Mix in text similarity.</strong> The more edges an existing node has, the more I trust the model's score over plain text similarity: <span class="pgj-m">w = d / (d + &tau;)</span>, where <span class="pgj-m">d</span> is its number of edges and <span class="pgj-m">&tau;</span> is tuned on validation data. This is an old formula from statistics called shrinkage, where the less data you have, the more you fall back on a safer guess.
+          </li>
+        </ol>
+        <figure class="pgj-how-fig">
+          <div class="pgj-how-grid pgj-rot">
+            <div>
+              <h3>Before the rotation</h3>
+              <canvas data-rot="before" width="400" height="400" role="img" aria-label="Similarity of 50 articles' edge and text embeddings before the rotation: no visible pattern"></canvas>
+            </div>
+            <div>
+              <h3>After the rotation</h3>
+              <canvas data-rot="after" width="400" height="400" role="img" aria-label="The same similarities after the rotation: a dark diagonal, where each article meets itself"></canvas>
+            </div>
+          </div>
+          <figcaption>Did the two JEPAs learn anything in common? Each square compares one article's edge embedding (row) with another's text embedding (column), and darker means more similar. The diagonal is where both belong to the same article. Before the rotation there's no match. After it, the diagonal stands out, though the match is only partial (0.40 on average, where 1 is perfect).</figcaption>
+        </figure>
+        <p>
+          The first two steps and the rotation follow the paper. The negative edges and the small network are my additions, so this is a JEPA-inspired design with extra parts!
+        </p>
+      </section>
+
+      <section id="results">
+        <h2>How it did</h2>
+        <p>
+          To test the model, I hid all the edges of some nodes, so they looked brand new. For each one, the model ranked every existing node by how likely the two are to be connected. A good model puts the true neighbors near the top.
+        </p>
+        <p>
+          The score is Mean Reciprocal Rank (MRR). A true neighbor ranked 1st scores 1, 2nd scores 0.5, and 10th scores 0.1, and MRR is the average of those. Higher is better.
+        </p>
+        <p>
+          I compared my model with DEAL (Hao et al., 2020), which was also built for new nodes that have features but no edges. "Text only" ranks nodes by plain text similarity, with no training on the graph. "+ text" means a model's score is mixed with that similarity, using the same formula for mine and DEAL.
+        </p>
+        <div class="pgj-table-wrap">
+          <table class="pgj-table">
+            <thead>
+              <tr>
+                <th>Graph</th>
+                <th class="num">Text only</th>
+                <th class="num">My model</th>
+                <th class="num">My model + text</th>
+                <th class="num">DEAL + text</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cora</td>
+                <td class="num">0.223</td>
+                <td class="num">0.169</td>
+                <td class="num">0.262</td>
+                <td class="num best">0.266</td>
+              </tr>
+              <tr>
+                <td>CiteSeer</td>
+                <td class="num">0.273</td>
+                <td class="num">0.155</td>
+                <td class="num">0.303</td>
+                <td class="num best">0.314</td>
+              </tr>
+              <tr>
+                <td>PubMed</td>
+                <td class="num">0.096</td>
+                <td class="num">0.101</td>
+                <td class="num">0.128</td>
+                <td class="num best">0.158</td>
+              </tr>
+              <tr>
+                <td>WikiCS</td>
+                <td class="num">0.083</td>
+                <td class="num">0.338</td>
+                <td class="num best">0.344</td>
+                <td class="num">0.254</td>
+              </tr>
+              <tr>
+                <td>BookHis</td>
+                <td class="num">0.077</td>
+                <td class="num">0.091</td>
+                <td class="num">0.114</td>
+                <td class="num best">0.124</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          These are averages over 10 random splits with SBERT text embeddings. Adding my model to text helped on all five graphs. On WikiCS it beat DEAL on all 10 splits, and even without the text it averaged well above DEAL with it. DEAL scored higher on the other four, though Cora was close.
+        </p>
+        <p>
+          WikiCS has many more edges per node than most of the other graphs, which seems to be part of why it won. When I randomly removed edges until it was about as sparse as PubMed, my model's lead over DEAL shrank from about 35% to 11%. It didn't disappear, though, so something else about WikiCS helps too.
+        </p>
+        <p>
+          My current model uses the mixing formula from step 6, but I only compared it against simpler mixes on my first model and on DEAL. There it beat giving every node the same mix, on every graph.
+        </p>
+      </section>
+
+      <section id="why">
+        <h2>What each part added</h2>
+        <p>
+          Each column adds one part to the one before it, except the plain JEPA, which is my earlier version that only reads text. All of them are mixed with text and use the same 10 splits as the first table.
+        </p>
+        <div class="pgj-table-wrap">
+          <table class="pgj-table">
+            <thead>
+              <tr>
+                <th>Graph</th>
+                <th class="num">Plain JEPA</th>
+                <th class="num">Two JEPAs + rotation</th>
+                <th class="num">+ small network</th>
+                <th class="num">+ negative edges</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cora</td>
+                <td class="num">0.253</td>
+                <td class="num">0.249</td>
+                <td class="num">0.257</td>
+                <td class="num best">0.262</td>
+              </tr>
+              <tr>
+                <td>CiteSeer</td>
+                <td class="num">0.288</td>
+                <td class="num">0.292</td>
+                <td class="num">0.302</td>
+                <td class="num best">0.303</td>
+              </tr>
+              <tr>
+                <td>PubMed</td>
+                <td class="num best">0.129</td>
+                <td class="num">0.111</td>
+                <td class="num">0.117</td>
+                <td class="num">0.128</td>
+              </tr>
+              <tr>
+                <td>WikiCS</td>
+                <td class="num">0.241</td>
+                <td class="num">0.267</td>
+                <td class="num">0.310</td>
+                <td class="num best">0.344</td>
+              </tr>
+              <tr>
+                <td>BookHis</td>
+                <td class="num">0.090</td>
+                <td class="num">0.090</td>
+                <td class="num">0.095</td>
+                <td class="num best">0.114</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Switching to two JEPAs and a rotation helped on WikiCS, hurt on PubMed, and changed little on the other three. The small network and the negative edges each raised the average on all five graphs, and both helped WikiCS the most.
+        </p>
+        <p>
+          After the rotation, a node's text and edge embeddings tend to land in similar parts of the latent space, but not in exactly the same spot, similar to what happened in Balestriero &amp; LeCun's results. A node's text embedding is closest to its own edge embedding 13% to 25% of the time, depending on the graph, while random guessing would get about 0.1%.
+        </p>
+        <p>
+          I had guessed that the missing negative edges were why my plain JEPA trailed DEAL, since Shiao et al. (arXiv:2211.14394) found that graph methods trained without them do worse on unseen nodes. Adding them helped, but it didn't close the gap on four of the five graphs.
+        </p>
+      </section>
+
+      <section id="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+          I wanted to learn how JEPAs work by trying one on a graph, and the platonic paper's idea carried over, at least partly. One JEPA only saw text and the other only saw edges, but they still learned something in common, and a rotation was enough to bring it out!
+        </p>
+        <p>
+          The best version in the end needed a lot more than just a JEPA approach, as negative edges and a small network were added on top, and even then it could only beat DEAL on one graph.
+        </p>
+        <p>
+          If I did this again, I'd tune the strongest existing method first, since DEAL would have set my expectations early. This also only covers five graphs with English text, so it says little about other kinds of networks. Still, it was a fun way to learn how JEPAs work!
+        </p>
+      </section>
+    </main>
+
+    <footer class="pgj-footer">
+      <a href="/about#writings" class="pgj-back">back</a>
+    </footer>
+
+    <script id="pgj-demo-data" type="application/json" set:html={demoJson}></script>
+    <script id="pgj-rotation-data" type="application/json" set:html={rotationJson}></script>
+
+    <script>
+      let pgjCleanup = null;
+
+      function initPlatonicPage() {
+        const root = document.getElementById("pgj-viz");
+        if (!root || root.dataset.ready === "1") return;
+        root.dataset.ready = "1";
+
+        if (pgjCleanup) pgjCleanup();
+        const ac = new AbortController();
+        const { signal } = ac;
+        let raf = 0;
+        let tocObserver = null;
+
+        pgjCleanup = () => {
+          cancelAnimationFrame(raf);
+          tocObserver?.disconnect();
+          ac.abort();
+        };
+
+        const dataEl = document.getElementById("pgj-demo-data");
+        const canvas = document.getElementById("pgj-drops");
+        const ctx = canvas?.getContext("2d");
+        if (dataEl && canvas && ctx) {
+          const D = JSON.parse(dataEl.textContent || "{}");
+          const slider = document.getElementById("pgj-drops-slider");
+          const label = document.getElementById("pgj-drops-name");
+          const picker = document.getElementById("pgj-drops-nodes");
+          const LAST = D.steps.length - 1;
+          slider.max = String(LAST);
+          const SIZE = 640; // drawing units; the canvas scales to its box
+          const ZERO = 215; // distance of a score of 0 from the center
+
+          let seed = 7;
+          const random = () => {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            return seed / 4294967296;
+          };
+          // Direction carries no meaning, so each group is spread around the center with a little jitter.
+          const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+          const scenes = D.nodes.map((node) => {
+            const count = [0, 0];
+            return node.pts
+              .map(([name, near], i) => ({ i, name, near, size: near ? 6.5 : 4.5, angle: count[near]++ * GOLDEN + random() * 0.5, x: 0, y: 0 }))
+              .sort((a, b) => a.near - b.near);
+          });
+
+          let which = 0;
+          let pos = 0; // position between saved epochs
+          let hover = null;
+
+          const draw = () => {
+            const s = D.nodes[which].s;
+            const lo = Math.min(LAST - 1, Math.floor(pos));
+            const k = canvas.width / SIZE;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setTransform(k, 0, 0, k, 0, 0);
+            const glow = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, ZERO);
+            for (const [at, alpha] of [[0, 0.36], [0.25, 0.23], [0.5, 0.11], [0.75, 0.03], [1, 0]]) {
+              glow.addColorStop(at, `rgba(240, 168, 104, ${alpha})`);
+            }
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, SIZE, SIZE);
+            const now = s[Math.round(pos)];
+            const top = new Set(now.map((_, i) => i).sort((a, b) => now[b] - now[a]).slice(0, 5));
+            for (const d of scenes[which]) {
+              const score = s[lo][d.i] + (s[lo + 1][d.i] - s[lo][d.i]) * (pos - lo);
+              d.x = SIZE / 2 + ZERO * (1 - score) * Math.cos(d.angle);
+              d.y = SIZE / 2 + ZERO * (1 - score) * Math.sin(d.angle);
+              ctx.beginPath();
+              ctx.arc(d.x, d.y, d.size * (d === hover ? 1.3 : 1), 0, Math.PI * 2);
+              ctx.fillStyle = d.near ? "#d96b27" : "#bfc5c5";
+              ctx.fill();
+              ctx.lineWidth = top.has(d.i) ? 2 : 1.2;
+              ctx.strokeStyle = top.has(d.i) ? "#1d272a" : "#fbfaf6";
+              ctx.stroke();
+            }
+            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = "#1d272a";
+            ctx.beginPath();
+            ctx.moveTo(SIZE / 2 - 9, SIZE / 2);
+            ctx.lineTo(SIZE / 2 + 9, SIZE / 2);
+            ctx.moveTo(SIZE / 2, SIZE / 2 - 9);
+            ctx.lineTo(SIZE / 2, SIZE / 2 + 9);
+            ctx.stroke();
+            slider.setAttribute("aria-valuetext", D.steps[Math.round(pos)]);
+          };
+
+          const name = (drop) => {
+            if (drop === hover) return;
+            hover = drop;
+            label.classList.toggle("is-on", !!drop);
+            if (drop) {
+              label.textContent = `${drop.name}, ${D.nodes[which].s[Math.round(pos)][drop.i].toFixed(2)}`;
+              label.style.left = `${Math.min(82, Math.max(18, (drop.x / SIZE) * 100))}%`;
+              label.style.top = `${((drop.y - drop.size - 5) / SIZE) * 100}%`;
+            }
+            draw();
+          };
+          const point = (e) => {
+            const box = canvas.getBoundingClientRect();
+            const x = ((e.clientX - box.left) / box.width) * SIZE;
+            const y = ((e.clientY - box.top) / box.height) * SIZE;
+            let best = null;
+            let gap = 0;
+            for (const d of scenes[which]) {
+              const over = d.size + 3 - Math.hypot(d.x - x, d.y - y);
+              if (over > gap) [best, gap] = [d, over];
+            }
+            name(best);
+          };
+          canvas.addEventListener("pointermove", point, { signal });
+          canvas.addEventListener("pointerdown", point, { signal });
+          // A tap also "leaves" when the finger lifts, so its label stays until the next tap.
+          canvas.addEventListener("pointerleave", (e) => e.pointerType === "touch" || name(null), { signal });
+
+          const go = (value) => {
+            pos = value;
+            slider.value = String(value);
+            name(null);
+            draw();
+          };
+          // Most of the movement is in the first saved step, so it gets the most time.
+          const play = () => {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return go(LAST);
+            let begin = 0;
+            const tick = (now) => {
+              begin ||= now + 700;
+              const t = Math.max(0, now - begin);
+              const first = Math.min(1, t / 1800);
+              go(first < 1 ? first * first * (3 - 2 * first) : Math.min(LAST, 1 + (t - 1800) / 240));
+              if (pos < LAST) raf = requestAnimationFrame(tick);
+            };
+            raf = requestAnimationFrame(tick);
+          };
+
+          slider.addEventListener(
+            "input",
+            () => {
+              cancelAnimationFrame(raf);
+              go(Number(slider.value));
+            },
+            { signal }
+          );
+          picker.replaceChildren(
+            ...D.nodes.map((node, i) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = node.title;
+              b.setAttribute("aria-pressed", String(i === 0));
+              b.addEventListener(
+                "click",
+                () => {
+                  which = i;
+                  [...picker.children].forEach((el, k) => el.setAttribute("aria-pressed", String(k === i)));
+                  name(null);
+                  draw();
+                },
+                { signal }
+              );
+              return b;
+            })
+          );
+
+          const fit = new ResizeObserver(() => {
+            canvas.width = canvas.height = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1));
+            draw();
+          });
+          fit.observe(canvas);
+          const seen = new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((en) => en.isIntersecting)) return;
+              seen.disconnect();
+              if (pos === 0) play();
+            },
+            { threshold: 0.4 }
+          );
+          seen.observe(canvas);
+          signal.addEventListener("abort", () => {
+            fit.disconnect();
+            seen.disconnect();
+          });
+        }
+
+        const rotation = JSON.parse(document.getElementById("pgj-rotation-data")?.textContent || "{}");
+        for (const c of document.querySelectorAll("canvas[data-rot]")) {
+          const g = c.getContext("2d");
+          const rows = rotation[c.dataset.rot];
+          if (!g || !rows) continue;
+          const cell = c.width / rows.length;
+          // Paper to dark orange, from a similarity of 0 (or below) up to 0.6.
+          const mix = (from, to, t) => from.map((v, i) => Math.round(v + (to[i] - v) * t));
+          rows.forEach((row, y) =>
+            row.forEach((v, x) => {
+              const t = Math.min(1, Math.max(0, v / 0.6));
+              const rgb = t < 0.6 ? mix([246, 243, 235], [217, 107, 39], t / 0.6) : mix([217, 107, 39], [122, 48, 10], (t - 0.6) / 0.4);
+              g.fillStyle = `rgb(${rgb})`;
+              g.fillRect(x * cell, y * cell, cell, cell);
+            })
+          );
+        }
+
+        const toc = document.getElementById("pgj-toc");
+        const bodyEl = document.querySelector(".pgj-article");
+        if (toc && bodyEl) {
+          const updateToc = () => {
+            toc.classList.toggle("is-visible", bodyEl.getBoundingClientRect().top < 240);
+          };
+          window.addEventListener("scroll", updateToc, { passive: true, signal });
+          updateToc();
+
+          const tocLinks = [...toc.querySelectorAll("a")];
+          const secs = tocLinks.map((a) => document.querySelector(a.getAttribute("href") || "")).filter(Boolean);
+          tocObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  tocLinks.forEach((a) =>
+                    a.classList.toggle("is-active", a.getAttribute("href") === `#${entry.target.id}`)
+                  );
+                }
+              });
+            },
+            { rootMargin: "-15% 0px -70% 0px" }
+          );
+          secs.forEach((s) => tocObserver.observe(s));
+        }
+      }
+
+      document.addEventListener("astro:before-swap", () => {
+        if (pgjCleanup) {
+          pgjCleanup();
+          pgjCleanup = null;
+        }
+      });
+      document.addEventListener("astro:page-load", initPlatonicPage);
+      initPlatonicPage();
+    </script>
+  </body>
+</html>

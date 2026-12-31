@@ -16,14 +16,13 @@ export interface WebsiteItem {
 
 export const projects: ProjectItem[] = [
   {
-    name: "Platonic Graph JEPA",
+    name: "Text-to-Edge JEPA",
     summary:
-      "Cold-start inductive link prediction by aligning a topology-only good-view JEPA and frozen text encoders through one semi-orthogonal projection.",
+      "A personal study of using JEPA to predict edges for brand-new nodes.",
     detail:
-      "Decoupled graph alignment framework that trains a pure-topology good-view Structural JEPA without negative edge sampling and aligns it to frozen text encoders via one closed-form semi-orthogonal projection Q, with signed predictors for heterophilic graphs.",
+      "Trained one JEPA on node text and another on edges, connected them with a rotation and a small network, then tested on nodes with no edges across five graphs. It improved on text alone everywhere and beat an established method, DEAL, on one of the five.",
     stack: "Python, PyTorch, PyG, SciPy",
-    href: "/blog/platonic-graph-jepa/",
-    hidden: true,
+    href: "/blog/text-to-edge-jepa/",
   },
   {
     name: "Aegis",
