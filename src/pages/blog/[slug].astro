@@ -4,11 +4,7 @@ import { getCollection } from "astro:content";
 import "../../styles/pages/blog/post.css";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("blog")).filter(
-    (post) =>
-      post.slug !== "physical-trust-boundary" &&
-      post.slug !== "text-to-edge-jepa"
-  );
+  const posts = (await getCollection("blog")).filter((post) => !post.data.href);
   return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
