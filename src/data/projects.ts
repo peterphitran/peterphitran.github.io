@@ -17,6 +17,7 @@ export interface WebsiteItem {
 export const projects: ProjectItem[] = [
   {
     name: "Text-to-Edge JEPA",
+    preview: true,
     summary:
       "A personal study of using JEPA to predict edges for brand-new nodes.",
     detail:
