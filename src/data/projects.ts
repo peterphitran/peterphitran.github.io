@@ -21,7 +21,7 @@ export const projects: ProjectItem[] = [
     summary:
       "A personal study of using JEPA to predict edges for brand-new nodes.",
     detail:
-      "Trained one JEPA on node text and another on edges, connected them with a rotation and a small network, then tested on nodes with no edges across five graphs. It improved on text alone everywhere and beat an established method, DEAL, on one of the five.",
+      "Trained two JEPAs on the same graph, one on node text and one on edges, and aligned their embeddings with a rotation for cold-start inductive link prediction, where new nodes arrive with text but no edges.",
     stack: "Python, PyTorch, PyG, SciPy",
     href: "/blog/text-to-edge-jepa/",
   },
