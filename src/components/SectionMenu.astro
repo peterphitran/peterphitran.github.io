@@ -56,16 +56,6 @@ const { sections } = Astro.props;
     section-menu[data-bound] { display: block; }
     section-menu > button { justify-items: end; padding-right: 1px; }
   }
-  /* Prevent scrolling article text from passing through the status bar. */
-  :global(body:has(section-menu)::before) {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: env(safe-area-inset-top, 0px);
-    background: var(--pgj-bg, white);
-    pointer-events: none;
-    z-index: 70;
-  }
   :global(html:has(#article-sections[open])) { overflow: hidden; }
   section-menu button {
     display: grid;

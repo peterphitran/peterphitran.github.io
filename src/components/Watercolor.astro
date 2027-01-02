@@ -16,6 +16,20 @@ import "../styles/components/disclosure.css";
     opacity: 0.4;
   }
   canvas { display: block; width: 100%; height: 100%; }
+  /* Blend the fixed canvas into the same paper color Safari uses outside
+     the viewport, including while its browser bars change height. */
+  @media (pointer: coarse), (max-width: 700px) {
+    paper-wash {
+      --fade: clamp(44px, 9svh, 88px);
+      --edge-mask: linear-gradient(to bottom,
+        transparent env(safe-area-inset-top, 0px),
+        black calc(env(safe-area-inset-top, 0px) + var(--fade)),
+        black calc(100% - env(safe-area-inset-bottom, 0px) - var(--fade)),
+        transparent calc(100% - env(safe-area-inset-bottom, 0px)));
+      -webkit-mask-image: var(--edge-mask);
+      mask-image: var(--edge-mask);
+    }
+  }
   @media print {
     paper-wash { display: none; }
   }

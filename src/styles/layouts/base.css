@@ -102,6 +102,13 @@
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
   .page--sidebar { display: block; }
+  .page--sidebar:not(.page--reading) {
+    padding-top: calc(26px + env(safe-area-inset-top, 0px));
+  }
+  /* Leave room to scroll the final links clear of the expanded toolbar. */
+  .page:has(.work, #panel-photos:not([inert])) {
+    padding-bottom: max(80px + env(safe-area-inset-bottom, 0px), 100lvh - 100svh + 24px);
+  }
   .page--sidebar button { min-height: 40px; }
 }
 

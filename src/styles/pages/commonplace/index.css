@@ -171,8 +171,28 @@ html:has(.album-viewer[open]) { overflow: hidden; }
   .album-viewer .viewer-head { font-size: 20px; }
 }
 
+.cp-pages { min-width: 0; }
+
 @media (pointer: coarse) {
-  /* The empty shelves need a swipe target below their single line of text. */
-  .cp-root { min-height: 65svh; }
-  .cp-root, .album-viewer { touch-action: pan-y pinch-zoom; }
+  .cp-tabs, .album-viewer { touch-action: pan-y pinch-zoom; }
+  [data-bound] > .cp-pages {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    column-gap: 24px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    min-height: 60svh;
+  }
+  .cp-pages::-webkit-scrollbar { display: none; }
+  .cp-panel {
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* Only the active shelf sets the page height. Keep the rest available
+     for a drag without giving a short shelf the height of the photo grid. */
+  .cp-panel[inert] { contain: size; overflow: clip; }
 }

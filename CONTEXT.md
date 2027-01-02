@@ -52,6 +52,11 @@ Polish and extend the personal portfolio site. Recently shipped the Open Source 
 
 ## 3. Issue Log
 
+### 2027-01-02 | iPhone safe areas and Commonplace gestures
+
+- Safari showed a hard edge between the status bar and the fixed watercolor. Use the contained viewport on each page template, fade the wash into the paper at both edges and leave room to scroll the last links above the toolbar.
+- Commonplace uses native horizontal snap scrolling on touch screens. Only the selected panel contributes to page height and keyboard navigation. Keep the gallery's photo gestures separate.
+
 ### 2027-01-02 | Mobile layouts
 
 - The two-column cover and About labels left little room on portrait phones. Center the nautilus above the name on portrait phones. Keep the About text indented and stack its labels only below 360px. Keep the sidebar above 700px.

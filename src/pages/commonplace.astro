@@ -43,88 +43,90 @@ for (const { id } of galleryChapters) {
       ))}
     </div>
 
-    <section
-      id="panel-photos"
-      class="cp-panel"
-      role="tabpanel"
-      aria-labelledby="tab-photos"
-      data-panel-id="photos"
-    >
-      <div class="album-grid">
-        {galleryChapters.map((album, idx) => {
-          const cover = album.photos.find((photo) => photo.id === album.coverId) ?? album.photos[0]!;
-          return (
-            <a
-              href={`/gallery/${album.id}/`}
-              class="album-card"
-              data-photos={JSON.stringify(slides[idx])}
-              aria-haspopup="dialog"
-            >
-              <div class="album-cover" data-scene={album.id}>
-                <div class="album-art">
-                  <img class="wash" src={`/images/portfolio/${album.id}.webp`} alt=""
-                    loading={idx === 0 ? "eager" : "lazy"} />
-                </div>
-                <Image
-                  class="album-photo"
-                  src={cover.src}
-                  alt={cover.alt}
-                  widths={[400, 720, 1000]}
-                  sizes="(max-width: 700px) 44vw, 200px"
-                  format="webp"
-                  quality={82}
-                  loading={idx < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              </div>
-              <div class="album-meta">
-                <h2>{album.title}</h2>
-                <span class="meta">
-                  {album.period} · {album.photos.length}{" "}
-                  {album.photos.length === 1 ? "photo" : "photos"}
-                </span>
-              </div>
-            </a>
-          );
-        })}
-      </div>
-    </section>
-
-    {commonplaceTabs.slice(1).map((tab) => (
+    <div class="cp-pages">
       <section
-        id={`panel-${tab.id}`}
-        class="cp-panel cp-shelf"
+        id="panel-photos"
+        class="cp-panel"
         role="tabpanel"
-        aria-labelledby={`tab-${tab.id}`}
-        data-panel-id={tab.id}
-        hidden
+        aria-labelledby="tab-photos"
+        data-panel-id="photos"
       >
-        {tab.entries && tab.entries.length > 0 ? (
-          <ul class="cp-list" role="list">
-            {tab.entries.map((item) => (
-              <li class="cp-item">
-                <div class="cp-item__row">
-                  <h2>
-                    {item.href ? (
-                      <a href={item.href} target="_blank" rel="noreferrer">
-                        {item.title}
-                      </a>
-                    ) : (
-                      item.title
-                    )}
-                  </h2>
-                  {item.creator && <span class="cp-item__creator">{item.creator}</span>}
-                  {item.year && <span class="meta">{item.year}</span>}
+        <div class="album-grid">
+          {galleryChapters.map((album, idx) => {
+            const cover = album.photos.find((photo) => photo.id === album.coverId) ?? album.photos[0]!;
+            return (
+              <a
+                href={`/gallery/${album.id}/`}
+                class="album-card"
+                data-photos={JSON.stringify(slides[idx])}
+                aria-haspopup="dialog"
+              >
+                <div class="album-cover" data-scene={album.id}>
+                  <div class="album-art">
+                    <img class="wash" src={`/images/portfolio/${album.id}.webp`} alt=""
+                      loading={idx === 0 ? "eager" : "lazy"} />
+                  </div>
+                  <Image
+                    class="album-photo"
+                    src={cover.src}
+                    alt={cover.alt}
+                    widths={[400, 720, 1000]}
+                    sizes="(max-width: 700px) 44vw, 200px"
+                    format="webp"
+                    quality={82}
+                    loading={idx < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
                 </div>
-                {item.note && <p class="cp-item__note">{item.note}</p>}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="cp-empty">{tab.placeholder}</p>
-        )}
+                <div class="album-meta">
+                  <h2>{album.title}</h2>
+                  <span class="meta">
+                    {album.period} · {album.photos.length}{" "}
+                    {album.photos.length === 1 ? "photo" : "photos"}
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
       </section>
-    ))}
+
+      {commonplaceTabs.slice(1).map((tab) => (
+        <section
+          id={`panel-${tab.id}`}
+          class="cp-panel cp-shelf"
+          role="tabpanel"
+          aria-labelledby={`tab-${tab.id}`}
+          data-panel-id={tab.id}
+          hidden
+        >
+          {tab.entries && tab.entries.length > 0 ? (
+            <ul class="cp-list" role="list">
+              {tab.entries.map((item) => (
+                <li class="cp-item">
+                  <div class="cp-item__row">
+                    <h2>
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noreferrer">
+                          {item.title}
+                        </a>
+                      ) : (
+                        item.title
+                      )}
+                    </h2>
+                    {item.creator && <span class="cp-item__creator">{item.creator}</span>}
+                    {item.year && <span class="meta">{item.year}</span>}
+                  </div>
+                  {item.note && <p class="cp-item__note">{item.note}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="cp-empty">{tab.placeholder}</p>
+          )}
+        </section>
+      ))}
+    </div>
   </div>
   <dialog class="album-viewer" aria-labelledby="viewer-title">
     <div class="viewer-head">
@@ -217,38 +219,91 @@ for (const { id } of galleryChapters) {
     const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-panel-id]"));
     if (tabs.length === 0) return;
 
+    const pages = root.querySelector<HTMLElement>(".cp-pages")!;
+    const tablist = root.querySelector<HTMLElement>('[role="tablist"]')!;
     const layout = matchMedia("(min-width: 701px)");
-    const tablist = root.querySelector('[role="tablist"]')!;
-    const orient = () => tablist.setAttribute("aria-orientation", layout.matches ? "vertical" : "horizontal");
-    orient();
-    layout.addEventListener("change", orient);
-    document.addEventListener("astro:before-swap", () => layout.removeEventListener("change", orient), { once: true });
+    const touch = matchMedia("(pointer: coarse)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const initial = tabs.findIndex((tab) => tab.dataset.tabId === location.hash.slice(1));
+    let selected = Math.max(0, initial);
+    let timer = 0;
+    let pageWidth = pages.clientWidth;
 
-    function activate(id: string, updateHash = false) {
-      const valid = tabs.some((t) => t.dataset.tabId === id);
-      const targetId = valid ? id : tabs[0].dataset.tabId!;
-
-      tabs.forEach((t) => {
-        const selected = t.dataset.tabId === targetId;
-        t.setAttribute("aria-selected", String(selected));
-        t.tabIndex = selected ? 0 : -1;
+    function activate(index: number, updateHash = true) {
+      selected = index;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        // Keep neighboring pages available for a native drag, but out of the tab order.
+        panels[i].hidden = !touch.matches && i !== index;
+        panels[i].inert = i !== index;
       });
-
-      panels.forEach((p) => {
-        p.hidden = p.dataset.panelId !== targetId;
-      });
-
       if (updateHash) {
-        const nextHash = targetId === "photos" ? "" : `#${targetId}`;
-        if (window.location.hash !== nextHash) {
-          history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+        const hash = index === 0 ? "" : "#" + tabs[index].dataset.tabId;
+        if (location.hash !== hash) {
+          history.replaceState(history.state, "", location.pathname + location.search + hash);
         }
       }
     }
 
+    function show(index: number, immediate = false) {
+      if (!tabs[index]) return;
+      activate(index, !immediate);
+      if (!touch.matches) return;
+      const left = panels[index].offsetLeft - panels[0].offsetLeft;
+      const smooth = !immediate && !reduced.matches && Math.abs(pages.scrollLeft - left) > 1;
+      pages.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+    }
+
+    // Read the final snap position, including a drag that reverses mid-swipe.
+    function settle() {
+      clearTimeout(timer);
+      if (!touch.matches || !pageWidth || pages.clientWidth !== pageWidth) return;
+      // A pause during a drag can trigger the fallback before the page snaps.
+      const start = panels[0].offsetLeft + pages.scrollLeft;
+      const index = panels.findIndex((panel) => Math.abs(panel.offsetLeft - start) <= 2);
+      if (index < 0 || index === selected) return;
+      const moveFocus = tabs[selected] === document.activeElement;
+      activate(index);
+      if (moveFocus) tabs[index].focus({ preventScroll: true });
+      if (root.getBoundingClientRect().top < 0) {
+        root.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+
+    pages.addEventListener("scrollend", settle);
+    pages.addEventListener("scroll", () => {
+      // Older Safari versions lack scrollend.
+      if (!("onscrollend" in pages)) {
+        clearTimeout(timer);
+        timer = window.setTimeout(settle, 140);
+      }
+    }, { passive: true });
+
+    function orient() {
+      tablist.setAttribute("aria-orientation", layout.matches ? "vertical" : "horizontal");
+      show(selected, true);
+    }
+    orient();
+    // Rotation can change the column width before WebKit re-snaps the scroller.
+    const resize = new ResizeObserver(() => {
+      if (pageWidth === pages.clientWidth) return;
+      pageWidth = pages.clientWidth;
+      if (touch.matches) show(selected, true);
+    });
+    resize.observe(pages);
+    layout.addEventListener("change", orient);
+    touch.addEventListener("change", orient);
+    document.addEventListener("astro:before-swap", () => {
+      clearTimeout(timer);
+      resize.disconnect();
+      layout.removeEventListener("change", orient);
+      touch.removeEventListener("change", orient);
+    }, { once: true });
+
     tabs.forEach((tab, idx) => {
       tab.addEventListener("click", () => {
-        activate(tab.dataset.tabId!, true);
+        show(idx);
       });
 
       tab.addEventListener("keydown", (e) => {
@@ -260,29 +315,12 @@ for (const { id } of galleryChapters) {
         if (next < 0) return;
         e.preventDefault();
         tabs[next].focus();
-        activate(tabs[next].dataset.tabId!, true);
+        show(next);
       });
     });
 
-    onSwipe(root, (step) => {
-      const current = tabs.findIndex((tab) => tab.tabIndex === 0);
-      const next = tabs[current + step];
-      if (!next) return;
-      activate(next.dataset.tabId!, true);
-      if (tabs[current] === document.activeElement) next.focus({ preventScroll: true });
-      if (root.getBoundingClientRect().top < 0) {
-        root.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        panels[current + step].animate([
-          { opacity: 0.45, transform: `translateX(${step * 14}px)` },
-          { opacity: 1, transform: "translateX(0)" },
-        ], { duration: 180, easing: "ease-out" });
-      }
-    });
-
-    const initialHash = window.location.hash.replace(/^#/, "");
-    if (initialHash) activate(initialHash, false);
+    // A swipe on the stationary labels should also move the panel below.
+    onSwipe(tablist, (step) => show(selected + step));
   }
 
   initCommonplaceTabs();
