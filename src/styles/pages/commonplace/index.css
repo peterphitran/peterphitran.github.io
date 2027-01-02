@@ -1,10 +1,32 @@
 .cp-tabs {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 12px;
   margin: 0 0 30px;
+}
+
+/* The scroll position supplies the timing. Restore the selected tab's
+   normal styles as soon as the panel snaps into place. */
+.cp-tabs[data-tracking] .cp-tab {
+  color: color-mix(in srgb, var(--rail-blue) var(--highlight), var(--rail-muted));
+  box-shadow: none;
+}
+.cp-tabs[data-tracking="slide"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--line-width);
+  height: 1px;
+  background: var(--accent);
+  transform: var(--line-position);
+  pointer-events: none;
+}
+.cp-tabs[data-tracking="fade"] .cp-tab {
+  box-shadow: 0 1px color-mix(in srgb, var(--accent) var(--highlight), transparent);
 }
 
 .album-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 38px; }
@@ -174,6 +196,10 @@ html:has(.album-viewer[open]) { overflow: hidden; }
 .cp-pages { min-width: 0; }
 
 @media (pointer: coarse) {
+  /* iOS can keep :hover on the last tapped label after a swipe. */
+  .cp-tabs:not([data-tracking]) .cp-tab[aria-selected="false"]:hover {
+    color: var(--rail-muted);
+  }
   .cp-tabs, .album-viewer { touch-action: pan-y pinch-zoom; }
   [data-bound] > .cp-pages {
     display: grid;

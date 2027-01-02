@@ -228,6 +228,35 @@ for (const { id } of galleryChapters) {
     let selected = Math.max(0, initial);
     let timer = 0;
     let pageWidth = pages.clientWidth;
+    let navigating = false;
+
+    // Preview the drag without changing focus, the URL or the height of the page.
+    function trackSwipe() {
+      if (!touch.matches || navigating) return;
+      const range = pages.scrollWidth - pages.clientWidth;
+      if (!range) return;
+      const last = tabs.length - 1;
+      const position = Math.max(0, Math.min(1, pages.scrollLeft / range)) * last;
+      const from = Math.floor(position);
+      const progress = position - from;
+      const a = tabs[from];
+      const b = tabs[Math.min(from + 1, last)];
+      const slide = !reduced.matches && a.offsetTop === b.offsetTop;
+
+      // A line sliding diagonally between rows would cross the other labels.
+      if (slide) {
+        const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * progress;
+        const y = a.offsetTop + a.offsetHeight;
+        const width = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * progress;
+        tablist.style.setProperty("--line-position", `translate(${x}px, ${y}px)`);
+        tablist.style.setProperty("--line-width", width + "px");
+      }
+      tablist.dataset.tracking = slide ? "slide" : "fade";
+      tabs.forEach((tab, i) => {
+        const weight = Math.max(0, 1 - Math.abs(position - i));
+        tab.style.setProperty("--highlight", weight * 100 + "%");
+      });
+    }
 
     function activate(index: number, updateHash = true) {
       selected = index;
@@ -248,11 +277,13 @@ for (const { id } of galleryChapters) {
 
     function show(index: number, immediate = false) {
       if (!tabs[index]) return;
+      delete tablist.dataset.tracking;
       activate(index, !immediate);
       if (!touch.matches) return;
       const left = panels[index].offsetLeft - panels[0].offsetLeft;
-      const smooth = !immediate && !reduced.matches && Math.abs(pages.scrollLeft - left) > 1;
-      pages.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+      // Direct taps highlight their destination immediately, even across several tabs.
+      navigating = !immediate && !reduced.matches && Math.abs(pages.scrollLeft - left) > 1;
+      pages.scrollTo({ left, behavior: navigating ? "smooth" : "instant" });
     }
 
     // Read the final snap position, including a drag that reverses mid-swipe.
@@ -262,7 +293,10 @@ for (const { id } of galleryChapters) {
       // A pause during a drag can trigger the fallback before the page snaps.
       const start = panels[0].offsetLeft + pages.scrollLeft;
       const index = panels.findIndex((panel) => Math.abs(panel.offsetLeft - start) <= 2);
-      if (index < 0 || index === selected) return;
+      if (index < 0) return;
+      navigating = false;
+      delete tablist.dataset.tracking;
+      if (index === selected) return;
       const moveFocus = tabs[selected] === document.activeElement;
       activate(index);
       if (moveFocus) tabs[index].focus({ preventScroll: true });
@@ -271,8 +305,10 @@ for (const { id } of galleryChapters) {
       }
     }
 
+    pages.addEventListener("touchstart", () => { navigating = false; }, { passive: true });
     pages.addEventListener("scrollend", settle);
     pages.addEventListener("scroll", () => {
+      trackSwipe();
       // Older Safari versions lack scrollend.
       if (!("onscrollend" in pages)) {
         clearTimeout(timer);

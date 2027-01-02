@@ -56,6 +56,7 @@ Polish and extend the personal portfolio site. Recently shipped the Open Source 
 
 - Safari showed a hard edge between the status bar and the fixed watercolor. Use the contained viewport on each page template, fade the wash into the paper at both edges and leave room to scroll the last links above the toolbar.
 - Commonplace uses native horizontal snap scrolling on touch screens. Only the selected panel contributes to page height and keyboard navigation. Keep the gallery's photo gestures separate.
+- The Commonplace highlight used to wait for scrolling to end. Drive the label color and underline from scroll progress during a swipe. Crossfade the underline between rows and with reduced motion. Keep focus and URL updates tied to the final snap.
 
 ### 2027-01-02 | Mobile layouts
 
