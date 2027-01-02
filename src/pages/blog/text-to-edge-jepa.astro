@@ -1,4 +1,5 @@
 ---
+import SectionMenu from "../../components/SectionMenu.astro";
 import SocialImage from "../../components/SocialImage.astro";
 import { ClientRouter } from "astro:transitions";
 import demoData from "../../data/wikics-jepa-bullseye.json";
@@ -10,6 +11,13 @@ const description =
   "A personal study project on one question: can JEPA help predict edges for a brand-new node that has text but no edges yet? It helped, and beat an established method on one graph out of five.";
 const demoJson = JSON.stringify(demoData);
 const rotationJson = JSON.stringify(rotationData);
+const sections = [
+  { slug: "introduction", text: "Background" },
+  { slug: "approach", text: "What I built" },
+  { slug: "results", text: "How it did" },
+  { slug: "why", text: "What each part added" },
+  { slug: "conclusion", text: "Conclusion" },
+];
 ---
 
 <!doctype html>
@@ -40,16 +48,12 @@ const rotationJson = JSON.stringify(rotationData);
 
     <nav class="pgj-toc" id="pgj-toc" aria-label="Table of contents">
       <ul>
-        <li><a href="#introduction">Background</a></li>
-        <li><a href="#approach">What I built</a></li>
-        <li><a href="#results">How it did</a></li>
-        <li><a href="#why">What each part added</a></li>
-        <li><a href="#conclusion">Conclusion</a></li>
+        {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
       </ul>
     </nav>
 
     <section class="pgj-hero" id="top">
-      <a class="pgj-back pgj-hero__back" href="/about#writings">back</a>
+      <a class="pgj-back pgj-hero__back" href="/projects/#writings">back</a>
 
       <div class="pgj-hero__grid">
         <div>
@@ -403,7 +407,8 @@ const rotationJson = JSON.stringify(rotationData);
     </main>
 
     <footer class="pgj-footer">
-      <a href="/about#writings" class="pgj-back">back</a>
+      <a href="/projects/#writings" class="pgj-back">back</a>
+      <SectionMenu sections={sections} />
     </footer>
 
     <script id="pgj-demo-data" type="application/json" set:html={demoJson}></script>

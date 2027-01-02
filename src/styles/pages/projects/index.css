@@ -83,16 +83,20 @@
 .work[data-view="preview"] h3 a::after { content: ""; position: absolute; inset: 0; }
 .work h3 a:is(:hover, :focus-visible) { color: var(--rail-blue); text-decoration: underline; }
 @media (max-width: 700px) {
-  .work-filters { column-gap: 15px; }
+  .work-filters { column-gap: 22px; }
   .projects-heading { margin: 21px 0 12px; }
-  #writings h3 { font-size: 17px; gap: 14px; }
+  .work h3 { font-size: 20px; }
+  .work-entry p { font-size: 14px; line-height: 1.55; }
+  #writings h3 { gap: 14px; }
+  #writings time { font-size: 13px; }
+  .work[data-view="preview"] .work-entry { padding: 0 0 15px; }
+  .work[data-view="preview"] .project-summary { margin-top: 3px; color: var(--ink-soft); }
+  .work[data-view="preview"] #writings h3 { font-size: 18px; padding-block: 10px; }
 }
 @media (max-width: 560px) {
   .work[data-view="preview"] :is(#projects, #writings) { display: block; }
-  .work[data-view="preview"] .projects-heading { display: flex; margin: 0 0 10px; }
-  .work[data-view="preview"] #writings h2 { margin-bottom: 9px; }
-  .work[data-view="preview"] #writings { margin-top: 25px; }
-  .work[data-view="preview"] .project-summary { font-size: 13px; }
-  .work[data-view="preview"] .work-entry h3 { font-size: 18px; }
-  .work[data-view="preview"] #writings h3 { font-size: 16px; }
+  .work[data-view="preview"] .projects-heading { display: flex; margin: 0 0 12px; }
+  .work[data-view="preview"] .all-technical { font-size: 14px; padding-block: 10px; margin-block: -10px; }
+  .work[data-view="preview"] #writings { margin-top: 12px; }
+  .work[data-view="preview"] #writings h2 { margin-bottom: 6px; }
 }

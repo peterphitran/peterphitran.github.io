@@ -76,7 +76,7 @@
   object-position: var(--crop, center);
 }
 @media (max-width: 700px) {
-  .album-cover { min-height: min(60vw, 235px); }
+  .album-cover { aspect-ratio: 5 / 3; }
 }
 .album-meta h2 { font-size: 21px; line-height: 1.25; margin: 0; color: inherit; }
 .cp-item h2 {
@@ -96,11 +96,17 @@
   .album-card:is(:hover, :focus-visible) :is(.album-art, .album-photo) { transform: scale(1.015); }
 }
 @media (max-width: 700px) {
-  .cp-tabs { justify-content: flex-start; }
+  .cp-tabs { gap: 0 12px; margin: -8px 0 18px; }
+  .album-grid { gap: 30px; }
+  .album-meta .meta { font-size: 13px; }
 }
-@media (max-width: 485px) {
-  .cp-tabs { max-width: 300px; gap: 6px 16px; margin: 0 0 25px; }
-  .cp-tabs .cp-tab { font-size: 14px; }
+@media (max-width: 480px) {
+  .cp-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: start;
+    column-gap: 4px;
+  }
 }
 .album-meta {
   display: flex;
@@ -123,8 +129,8 @@
   }
 }
 @media (max-width: 560px) {
-  .album-cover { min-height: 0; }
-  .album-meta h2 { font-size: 19px; }
+  .album-meta { display: block; margin-top: 8px; }
+  .album-meta .meta { display: block; margin-top: 3px; }
 }
 html:has(.album-viewer[open]) { overflow: hidden; }
 .album-viewer {
@@ -142,7 +148,31 @@ html:has(.album-viewer[open]) { overflow: hidden; }
 .album-viewer button { font: 14px var(--font-body); color: var(--rail-blue); padding: 10px 0; }
 .album-viewer img { display: block; height: min(68dvh, 79vw); width: 100%; object-fit: contain; cursor: pointer; }
 .album-viewer [data-count] { white-space: nowrap; }
-@media (max-width: 560px) {
-  .album-viewer { padding: 12px 16px; }
-  .album-viewer img { height: min(66dvh, 126vw); }
+@media (max-width: 700px), (max-height: 500px) {
+  .album-viewer {
+    --room: calc(100dvh - 2 * max(env(safe-area-inset-top), env(safe-area-inset-bottom)) - 28px);
+    width: min(90vw, 480px);
+    padding: 12px 16px;
+    max-height: var(--room);
+  }
+  .album-viewer .viewer-head { margin-bottom: 8px; }
+  .album-viewer img { height: auto; max-height: min(66dvh, 126vw, var(--room) - 180px); }
+  .album-viewer button { min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .album-viewer[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34%;
+    align-items: center;
+    gap: 0 16px;
+    width: min(92vw, 100vw - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)) - 24px);
+  }
+  .album-viewer img { grid-area: 1 / 1 / 4; height: calc(var(--room) - 24px); max-height: none; }
+  .album-viewer .viewer-head { font-size: 20px; }
+}
+
+@media (pointer: coarse) {
+  /* The empty shelves need a swipe target below their single line of text. */
+  .cp-root { min-height: 65svh; }
+  .cp-root, .album-viewer { touch-action: pan-y pinch-zoom; }
 }

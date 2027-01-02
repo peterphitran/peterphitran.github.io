@@ -95,8 +95,20 @@
   .page--sidebar { --gutter: 84px; grid-template-columns: 136px minmax(0, 1fr); gap: 35px; }
 }
 @media (max-width: 700px) {
-  .page--sidebar { display: block; width: 89%; padding-top: 26px; }
+  .page {
+    --inset: clamp(16px, 5vw, 28px);
+    width: min(590px, 100% - 2 * max(var(--inset), env(safe-area-inset-left), env(safe-area-inset-right)));
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  }
+  .page--sidebar { display: block; }
+  .page--sidebar button { min-height: 40px; }
 }
-@media (max-width: 410px) {
-  .page--sidebar button { font-size: 13px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .page {
+    max-width: calc(100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)) - 32px);
+  }
+  .page--sidebar { --page-top: 30px; }
+  .page--sidebar:has(.work[data-view="preview"]) { padding-top: var(--page-top); }
 }

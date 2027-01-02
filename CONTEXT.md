@@ -52,6 +52,12 @@ Polish and extend the personal portfolio site. Recently shipped the Open Source 
 
 ## 3. Issue Log
 
+### 2027-01-02 | Mobile layouts
+
+- The two-column cover and About labels left little room on portrait phones. Center the nautilus above the name on portrait phones. Keep the About text indented and stack its labels only below 360px. Keep the sidebar above 700px.
+- Mobile album covers use a 5:3 frame around the existing 3:4 inset. Keep the photo viewer inset. Swipe between Commonplace sections on the page and between photos inside the viewer.
+- Standard posts, JEPA, Invaris and Aegis have separate styles. Keep wide code blocks, figures and tables scrollable within the reading column. The JEPA chart precedes its detailed key on phones. Mobile articles have only a back link at the top. SectionMenu in the footer uses the desktop sections or Markdown headings. About distributes available height between sections.
+
 ### 2026-12-21 | Rail layout
 
 - About Me, Work and Commonplace use a compact text sidebar that moves above the content on phones. The nautilus stays on the landing page.

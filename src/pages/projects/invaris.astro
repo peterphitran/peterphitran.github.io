@@ -1,4 +1,5 @@
 ---
+import SectionMenu from "../../components/SectionMenu.astro";
 import "../../styles/components/disclosure.css";
 import SocialImage from "../../components/SocialImage.astro";
 import "@fontsource-variable/newsreader";
@@ -8,6 +9,15 @@ import "../../styles/pages/projects/invaris.css";
 const title = "Invaris: Deterministic Verification for Coding Agents";
 const description =
   "Improving the correctness to cost tradeoff of AI coding agents by replacing on the fly, token expensive verification loops with a deterministic, diff-scoped local pipeline.";
+const sections = [
+  { slug: "introduction", text: "Introduction" },
+  { slug: "motivation", text: "Where the idea came from" },
+  { slug: "objectives", text: "Core objectives" },
+  { slug: "pipeline", text: "How the pipeline works" },
+  { slug: "enforcement", text: "Keeping agents on the pipeline" },
+  { slug: "benchmarks", text: "What the benchmarks showed" },
+  { slug: "takeaways", text: "Lessons and next steps" },
+];
 ---
 
 <!doctype html>
@@ -36,6 +46,7 @@ const description =
           <a href="https://github.com/peterphitran/invaris" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </nav>
+      <a class="tm-mobile-back" href="/projects/">← Back</a>
     </header>
 
     <main id="top">
@@ -373,13 +384,7 @@ const description =
       <div class="tm-layout">
         <aside class="tm-toc" aria-label="Table of contents">
           <ul>
-            <li><a href="#introduction" aria-current="true">Introduction</a></li>
-            <li><a href="#motivation">Where the idea came from</a></li>
-            <li><a href="#objectives">Core objectives</a></li>
-            <li><a href="#pipeline">How the pipeline works</a></li>
-            <li><a href="#enforcement">Keeping agents on the pipeline</a></li>
-            <li><a href="#benchmarks">What the benchmarks showed</a></li>
-            <li><a href="#takeaways">Lessons and next steps</a></li>
+            {sections.map(({ slug, text }, index) => <li><a href={`#${slug}`} aria-current={index === 0 ? "true" : undefined}>{text}</a></li>)}
           </ul>
         </aside>
 
@@ -801,7 +806,8 @@ const description =
               </p>
 
               <div class="tm-back">
-                <a href="/about/#projects">&larr; Back to Projects</a>
+                <a href="/projects/">&larr; Back to Projects</a>
+                <SectionMenu sections={sections} />
               </div>
             </div>
           </section>

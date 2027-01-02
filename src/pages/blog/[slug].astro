@@ -1,4 +1,5 @@
 ---
+import SectionMenu from "../../components/SectionMenu.astro";
 import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 import "../../styles/pages/blog/post.css";
@@ -10,7 +11,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const title = post.data.title.replaceAll("`", "");
-const { Content } = await post.render();
+const { Content, headings } = await post.render();
+const sections = headings.filter(({ depth }) => depth === 2);
 
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("en-US", {
@@ -22,13 +24,18 @@ const fmt = (d: string) =>
 ---
 
 <Base title={title} description={post.data.excerpt} reading sidebar>
-  <a class="post-link" href="/projects/#writings">All writing</a>
+  <div class="post-nav">
+    <a class="post-link" href="/projects/#writings" aria-label="Back to writing"><span class="wide-label">All writing</span><span class="mobile-label">Back</span></a>
+  </div>
   <article class="post">
     <h1 class="page-title">{title}</h1>
     <time class="meta post__date" datetime={post.data.date}>{fmt(post.data.date)}</time>
     <div class="post-body">
       <Content />
     </div>
-    <a class="post-link post-end" href="/projects/">Back to work</a>
+    <footer class="post-end">
+      <a class="post-link" href="/projects/">Back to work</a>
+      <SectionMenu sections={sections} />
+    </footer>
   </article>
 </Base>

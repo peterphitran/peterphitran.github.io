@@ -7,7 +7,7 @@ const links = [
   { label: "Commonplace", href: "/commonplace/" },
 ];
 const path = Astro.url.pathname.replace(/\/?$/, "/");
-const current = path.startsWith("/blog/") ? "/projects/" : path;
+const current = path.startsWith("/blog/") || path.startsWith("/projects/") ? "/projects/" : path;
 ---
 
 <aside class="portfolio-nav">

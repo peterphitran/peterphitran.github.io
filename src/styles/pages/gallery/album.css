@@ -151,3 +151,15 @@
     margin-top: 0;
   }
 }
+
+@media (max-width: 700px) {
+  .album-header { display: block; margin: 12px 0 24px; }
+  .album-header .meta { margin-top: 8px; letter-spacing: .025em; }
+  .book-grid { gap: 28px; }
+  .plate-caption { margin-top: 8px; font-size: 17px; }
+  .lightbox { width: 90vw; padding: 12px; }
+  .lightbox__bar { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .lightbox__actions { margin-left: auto; gap: 16px; }
+  .lb-btn { min-height: 44px; }
+  .lightbox__img { max-height: calc(94dvh - 134px - 2 * env(safe-area-inset-top)); }
+}

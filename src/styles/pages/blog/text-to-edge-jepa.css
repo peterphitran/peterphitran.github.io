@@ -726,6 +726,9 @@ li > .pgj-more {
 }
 
 .pgj-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   max-width: 680px;
   margin: 0 auto calc(72px + env(safe-area-inset-bottom, 0px));
   padding-top: 24px;
@@ -763,8 +766,38 @@ li > .pgj-more {
   }
 }
 
+@media (max-width: 700px) {
+  .pgj-top-fade { display: none; }
+  .pgj-hero { padding-block: calc(12px + env(safe-area-inset-top)) 24px; }
+  .pgj-hero__back { min-height: 44px; margin-bottom: 10px; }
+  .pgj-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* Let readers see the chart before the detailed key on narrow screens. */
+  .pgj-hero__grid > div:first-child { display: contents; }
+  .pgj-hero-note { order: 1; margin-top: 22px; font-size: 14px; max-width: none; }
+  .pgj-hero h1 { font-size: clamp(29px, 8.4vw, 39px); line-height: 1.13; text-wrap: balance; margin-bottom: 14px; }
+  .pgj-dek { font-size: 16px; margin-bottom: 12px; text-wrap: pretty; }
+  .pgj-date { margin-bottom: 6px; }
+  .pgj-viz { max-width: 420px; }
+  .pgj-drops { max-width: clamp(248px, 40svh - env(safe-area-inset-top) * .65, 350px); margin-inline: auto; }
+  .pgj-drops__name { max-width: 100%; white-space: normal; font-size: 13px; overflow-wrap: anywhere; }
+  .pgj-drops__nodes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .pgj-drops__nodes button { font-size: 15px; min-height: 44px; padding: 4px 0; line-height: 1.35; }
+  .pgj-drops__run { gap: 9px; margin-top: 4px; }
+  .pgj-drops__run input { height: 44px; }
+  .pgj-article { padding-block: 0 36px; overflow-wrap: anywhere; }
+  .pgj-article h2 { margin: 38px 0 16px; font-size: 27px; }
+  .pgj-article > section:first-child h2 { margin-top: 10px; }
+  .pgj-table :is(th, td) { padding-inline: 5px; overflow-wrap: normal; }
+}
 @media (max-width: 560px) {
-  .pgj-strip {
-    grid-template-columns: 1fr;
+  .pgj-strip { grid-template-columns: 1fr; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .pgj-hero, .pgj-article, .pgj-footer {
+    padding-inline: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.pgj-page { scroll-behavior: auto; }
 }

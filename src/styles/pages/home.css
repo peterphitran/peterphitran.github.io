@@ -39,7 +39,28 @@
     justify-items: center;
     align-content: center;
     gap: 12px;
+    padding-block: 20px;
   }
-  .home-intro h1 { font-size: clamp(30px, 8.5vw, 43px); }
-  .home-intro nav { font-size: 15px; }
+  .home-intro h1 { font-size: clamp(28px, 8.5vw, 43px); }
+  .home-intro nav a { display: grid; align-items: center; min-height: 44px; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .home-stage {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 4svh, 36px);
+    padding-block: max(24px, env(safe-area-inset-top)) max(7svh, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .nautilus {
+    grid-row: 1;
+    width: min(65vw, 36svh, 285px);
+  }
+  .home-intro h1 { font-size: clamp(40px, 11.5vw, 51px); }
+  .home-intro nav {
+    flex-direction: row;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 12px;
+  }
 }

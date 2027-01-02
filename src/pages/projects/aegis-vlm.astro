@@ -1,7 +1,18 @@
 ---
+import SectionMenu from "../../components/SectionMenu.astro";
 import "../../styles/components/disclosure.css";
 import headHtml from "../../data/ptb-head.html?raw";
 import bodyHtml from "../../data/ptb-body.html?raw";
+const sections = [
+  { slug: "problem", text: "Problem" },
+  { slug: "benchmark", text: "Benchmark" },
+  { slug: "method", text: "Method" },
+  { slug: "single-frame", text: "Photos" },
+  { slug: "video", text: "Video" },
+  { slug: "streams", text: "Streams" },
+  { slug: "conclusion", text: "Conclusion" },
+  { slug: "reproducibility", text: "Reproduce" },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -9,6 +20,18 @@ import bodyHtml from "../../data/ptb-body.html?raw";
     <Fragment set:html={headHtml} />
   </head>
   <body>
+    <header class="topbar">
+      <nav class="topbar-inner" aria-label="Site">
+        <a class="back-link" href="/projects/">← back</a>
+        <div class="links">
+          {sections.map(({ slug, text }) => <a href={`#${slug}`}>{text.toLowerCase()}</a>)}
+        </div>
+      </nav>
+    </header>
     <Fragment set:html={bodyHtml} />
+    <footer class="back-footer">
+      <a href="#top">↑ Back to top</a>
+      <SectionMenu sections={sections} />
+    </footer>
   </body>
 </html>
